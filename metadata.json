@@ -1,0 +1,6 @@
+{
+  "name": "BRIEFORA AI",
+  "description": "Intelligent Client Brief-to-Delivery Workspace for digital agencies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
