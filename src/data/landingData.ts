@@ -7,14 +7,12 @@ export interface WorkflowStep {
   number: string;
   title: string;
   summary: string;
-  detail: string;
   iconName: 'file-text' | 'sparkles' | 'check-square' | 'layers' | 'send';
 }
 
 export interface FeatureItem {
   id: string;
   title: string;
-  subtitle: string;
   description: string;
   iconName:
     | 'brain'
@@ -32,9 +30,7 @@ export interface PricingTier {
   id: string;
   name: string;
   audience: string;
-  monthlyPrice: string;
-  annualPrice: string;
-  periodLabel: string;
+  tierLabel: string;
   ctaLabel: string;
   highlighted?: boolean;
   includes: string[];
@@ -72,41 +68,31 @@ export const WORKFLOW_STEPS: WorkflowStep[] = [
   {
     number: '01',
     title: 'Submit Brief',
-    summary: 'Structured client intake without endless back-and-forth.',
-    detail:
-      'Clients share goals, target timelines, deliverables, and reference materials through a guided intake brief tailored for agency engagements.',
+    summary: 'Capture client goals, timelines, and assets in one place.',
     iconName: 'file-text',
   },
   {
     number: '02',
     title: 'AI Analysis',
-    summary: 'Requirements distilled into clear technical and creative scope.',
-    detail:
-      'BRIEFORA AI parses incoming briefs to surface core objectives, hidden dependencies, open questions, and recommended delivery phases.',
+    summary: 'Extract requirements, project phases, and key questions automatically.',
     iconName: 'sparkles',
   },
   {
     number: '03',
     title: 'Review Plan',
-    summary: 'Agencies refine estimates, milestones, and ownership before sign-off.',
-    detail:
-      'Leads adjust effort hours, refine task sequencing, and approve the structured roadmap before sharing a single line with the client.',
+    summary: 'Refine effort estimates and milestones before client sharing.',
     iconName: 'check-square',
   },
   {
     number: '04',
     title: 'Manage Project',
-    summary: 'Disciplined execution with unified tasks and client visibility.',
-    detail:
-      'Track sprint progress, deliverable reviews, and team handoffs in one workspace while keeping internal working notes private.',
+    summary: 'Coordinate delivery tasks while keeping internal notes private.',
     iconName: 'layers',
   },
   {
     number: '05',
     title: 'Deliver',
-    summary: 'Confident milestone handoff and documented client approval.',
-    detail:
-      'Present final deliverables through the dedicated client portal, capture formal sign-off, and close every phase with clarity.',
+    summary: 'Present final work and record client approval smoothly.',
     iconName: 'send',
   },
 ];
@@ -115,67 +101,51 @@ export const FEATURES: FeatureItem[] = [
   {
     id: 'ai-brief-analyst',
     title: 'AI Brief Analyst',
-    subtitle: 'Requirement Clarity',
-    description:
-      'Transforms unstructured client documents and discovery notes into clean scope definitions, risk flags, and clarifying questions before kickoff.',
+    description: 'Turn client briefs into structured requirements and clear scope.',
     iconName: 'brain',
     featured: true,
   },
   {
     id: 'project-management',
     title: 'Project Management',
-    subtitle: 'Structured Execution',
-    description:
-      'Converts approved briefs directly into phased milestones, task ownership, and realistic delivery schedules built around agency workflows.',
+    description: 'Organize phases, owners, and deadlines in one calm workspace.',
     iconName: 'kanban',
     featured: true,
   },
   {
     id: 'client-portal',
     title: 'Client Portal',
-    subtitle: 'White-Glove Visibility',
-    description:
-      'Gives every client a calm, branded window into active milestones, deliverable approvals, and upcoming schedule checkpoints.',
+    description: 'Share milestone progress and capture formal client approvals cleanly.',
     iconName: 'globe',
   },
   {
     id: 'team-collaboration',
     title: 'Team Collaboration',
-    subtitle: 'Cross-Discipline Alignment',
-    description:
-      'Keeps strategists, designers, and engineers aligned on the exact same requirement baseline without scattered message threads.',
+    description: 'Align strategists, designers, and engineers on every deliverable.',
     iconName: 'users',
   },
   {
     id: 'secure-reliable',
     title: 'Secure & Reliable',
-    subtitle: 'Built for Agency Operations',
-    description:
-      'Consistent workspace availability with structured audit histories so critical client commitments and scope decisions are never lost.',
+    description: 'Dependable workspace infrastructure built for continuous agency delivery.',
     iconName: 'shield-check',
   },
   {
     id: 'real-time-updates',
     title: 'Real-Time Updates',
-    subtitle: 'Live Milestone Sync',
-    description:
-      'Status changes, deliverable uploads, and approval decisions reflect immediately across internal teams and client views.',
+    description: 'Keep teams and stakeholders synced on every status change.',
     iconName: 'activity',
   },
   {
     id: 'smart-analytics',
     title: 'Smart Analytics',
-    subtitle: 'Capacity & Margin Insight',
-    description:
-      'Monitor phase velocity, scope changes, and delivery pacing across active retainers and fixed-bid engagements.',
+    description: 'Track delivery pacing, effort, and milestone velocity cleanly.',
     iconName: 'bar-chart',
   },
   {
     id: 'enterprise-security',
     title: 'Enterprise-Grade Security',
-    subtitle: 'Governance & Isolation',
-    description:
-      'Granular role permissions and strict tenant separation protect sensitive client intellectual property across every engagement.',
+    description: 'Protect client intellectual property with strict role-based boundaries.',
     iconName: 'lock',
   },
 ];
@@ -184,47 +154,38 @@ export const PRICING_TIERS: PricingTier[] = [
   {
     id: 'studio',
     name: 'Studio',
-    audience: 'For boutique creative teams & consultancies',
-    monthlyPrice: '$79',
-    annualPrice: '$64',
-    periodLabel: 'per workspace / month',
+    audience: 'Boutique teams & independent consultancies',
+    tierLabel: 'Core Workspace',
     ctaLabel: 'Start Your Project',
     includes: [
-      'Up to 10 active client workspaces',
-      'Guided brief intake & AI scope structuring',
-      'Client portal with milestone sign-offs',
-      'Role-based team and guest permissions',
+      'Guided brief intake & AI analysis',
+      'Milestone planning & task tracking',
+      'Dedicated client approval portal',
     ],
   },
   {
     id: 'agency',
     name: 'Agency',
-    audience: 'For multi-disciplinary digital agencies',
-    monthlyPrice: '$189',
-    annualPrice: '$149',
-    periodLabel: 'per workspace / month',
+    audience: 'Growing multi-disciplinary digital agencies',
+    tierLabel: 'Full Delivery Suite',
     ctaLabel: 'Start Your Project',
     highlighted: true,
     includes: [
-      'Unlimited active client projects & portals',
-      'Full AI Brief Analyst with risk & gap detection',
-      'Resource pacing & delivery analytics',
-      'Custom domain branding for client portals',
+      'Everything in Studio, scaled for teams',
+      'Branded client portals & custom views',
+      'Delivery pacing & capacity analytics',
     ],
   },
   {
     id: 'enterprise',
     name: 'Enterprise',
-    audience: 'For global agency groups & holding networks',
-    monthlyPrice: 'Custom',
-    annualPrice: 'Custom',
-    periodLabel: 'tailored annual agreement',
+    audience: 'Global agency groups & partner networks',
+    tierLabel: 'Tailored Deployment',
     ctaLabel: 'Start Your Project',
     includes: [
-      'Dedicated workspace isolation & custom SLAs',
-      'Advanced access governance & audit trails',
-      'Multi-office portfolio oversight',
-      'Priority onboarding and solution architecture',
+      'Workspace isolation & access governance',
+      'Multi-team portfolio oversight',
+      'Custom onboarding & priority support',
     ],
   },
 ];
@@ -232,18 +193,15 @@ export const PRICING_TIERS: PricingTier[] = [
 export const SECURITY_PILLARS: SecurityPillar[] = [
   {
     title: 'Strict Workspace Isolation',
-    description:
-      'Each client engagement operates within isolated boundaries so briefs, assets, and commercial terms never cross between accounts.',
+    description: 'Each client engagement stays cleanly separated across accounts.',
   },
   {
-    title: 'Granular Access Control',
-    description:
-      'Separate internal agency deliberations from client-facing portals with explicit role permissions for partners, leads, contributors, and clients.',
+    title: 'Role-Based Access Control',
+    description: 'Keep internal agency drafts private from client-facing portals.',
   },
   {
     title: 'Protected Brief & Asset Storage',
-    description:
-      'Client files, architectural briefs, and milestone approvals are safeguarded with encryption in transit and at rest alongside full audit visibility.',
+    description: 'Safeguard client files and approvals with controlled permissions.',
   },
 ];
 
@@ -252,31 +210,31 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: 'what-is-briefora',
     question: 'What is BRIEFORA AI?',
     answer:
-      'BRIEFORA AI is an intelligent client brief-to-delivery workspace purpose-built for digital agencies. It connects client requirement intake, AI-assisted scope planning, internal project management, and a transparent client portal in one cohesive platform.',
+      'BRIEFORA AI is a brief-to-delivery workspace for digital agencies, connecting client intake, AI scope planning, project management, and client portals.',
   },
   {
     id: 'how-ai-analyses-brief',
     question: 'How does AI analyse a project brief?',
     answer:
-      'When a client or account lead submits a brief, BRIEFORA AI examines the objectives, constraints, deliverables, and timeline expectations to produce a structured breakdown—highlighting key milestones, missing details that need clarification, and potential delivery dependencies.',
+      'It reviews incoming objectives, timelines, and deliverables to structure clear requirements, phases, and open clarification questions.',
   },
   {
     id: 'agencies-review-plans',
     question: 'Can agencies review AI-generated plans?',
     answer:
-      'Yes. Agencies remain in complete control at every step. AI-generated scopes and project roadmaps are treated as structured drafts that your team can edit, re-estimate, reorder, and approve internally before anything is shared with a client.',
+      'Yes. Every AI-generated plan is an editable draft that your team refines and approves before sharing with clients.',
   },
   {
     id: 'clients-track-progress',
     question: 'Can clients track project progress?',
     answer:
-      'Yes. Each engagement includes a dedicated Client Portal where stakeholders can view current milestones, inspect deliverables ready for feedback, and record approvals—without exposing internal agency drafts or private team discussions.',
+      'Yes. Clients can view shared milestones and approve deliverables in a dedicated portal without seeing internal agency notes.',
   },
   {
     id: 'suitable-for-agencies',
     question: 'Is the platform suitable for digital agencies?',
     answer:
-      'BRIEFORA AI is designed specifically for web, product, brand, and software agencies. Every workflow—from scoping discovery briefs to managing multi-phase retainers and formal client handoffs—reflects how modern agencies operate.',
+      'Yes. Every stage is designed specifically around web, product, brand, and software agency delivery workflows.',
   },
 ];
 

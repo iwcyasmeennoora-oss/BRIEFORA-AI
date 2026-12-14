@@ -6,19 +6,23 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
+import { TrustStrip } from './components/TrustStrip';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { FeaturesSection } from './components/FeaturesSection';
+import { PlatformShowcaseSection } from './components/PlatformShowcaseSection';
 import { PricingSection } from './components/PricingSection';
 import { SecuritySection } from './components/SecuritySection';
 import { FaqSection } from './components/FaqSection';
 import { FinalCtaSection } from './components/FinalCtaSection';
 import { Footer } from './components/Footer';
 import { DemoModal } from './components/DemoModal';
-import { PlaceholderRouteView } from './components/PlaceholderRouteView';
+import { BriefWizardPage } from './components/brief/BriefWizardPage';
+import { RequestStatusPage } from './components/brief/RequestStatusPage';
 import { LoginPage } from './components/auth/LoginPage';
 import { SignupPage } from './components/auth/SignupPage';
 import { ForgotPasswordPage } from './components/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from './components/auth/ResetPasswordPage';
+import { SubmittedBriefRecord } from './types/briefWizard';
 
 interface RouteState {
   pathname: string;
@@ -35,6 +39,7 @@ function getCurrentRoute(): RouteState {
 export default function App() {
   const [route, setRoute] = useState<RouteState>(getCurrentRoute);
   const [demoOpen, setDemoOpen] = useState(false);
+  const [submittedBriefs, setSubmittedBriefs] = useState<Record<string, SubmittedBriefRecord>>({});
 
   useEffect(() => {
     const handlePopState = () => {
@@ -51,9 +56,19 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
+  const handleBriefSubmitted = useCallback((record: SubmittedBriefRecord) => {
+    setSubmittedBriefs((prev) => ({
+      ...prev,
+      [record.reference]: record,
+    }));
+  }, []);
+
   const scrollToSection = useCallback((sectionId: string) => {
     const performScroll = () => {
       if (sectionId === 'home') {
+        if (window.location.hash) {
+          window.history.replaceState({}, '', '/');
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
@@ -79,9 +94,27 @@ export default function App() {
   if (normalizedPath === '/start-project') {
     const params = new URLSearchParams(route.search);
     return (
-      <PlaceholderRouteView
-        route="start-project"
+      <BriefWizardPage
         selectedPlan={params.get('plan')}
+        onNavigate={navigateTo}
+        onSubmitBrief={handleBriefSubmitted}
+      />
+    );
+  }
+
+  if (normalizedPath.startsWith('/request/')) {
+    const rawReference = normalizedPath.slice('/request/'.length);
+    let reference = rawReference;
+    try {
+      reference = decodeURIComponent(rawReference);
+    } catch {
+      reference = rawReference;
+    }
+
+    return (
+      <RequestStatusPage
+        reference={reference || 'DEMO-REQUEST'}
+        record={submittedBriefs[reference]}
         onNavigate={navigateTo}
       />
     );
@@ -108,11 +141,20 @@ export default function App() {
       <Navbar onNavigate={navigateTo} onScrollToSection={scrollToSection} />
 
       <main>
-        <HeroSection onNavigate={navigateTo} onOpenDemo={() => setDemoOpen(true)} />
+        <HeroSection
+          onNavigate={navigateTo}
+          onExplorePlatform={() => scrollToSection('platform-showcase')}
+          onOpenDemo={() => setDemoOpen(true)}
+        />
+        <TrustStrip />
         <HowItWorksSection />
         <FeaturesSection />
-        <PricingSection onNavigate={navigateTo} />
+        <PlatformShowcaseSection
+          onOpenDemo={() => setDemoOpen(true)}
+          onNavigate={navigateTo}
+        />
         <SecuritySection />
+        <PricingSection onNavigate={navigateTo} />
         <FaqSection />
         <FinalCtaSection onNavigate={navigateTo} />
       </main>

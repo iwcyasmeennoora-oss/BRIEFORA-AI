@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  --font-editorial: "Playfair Display", Georgia, serif;
   --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
@@ -21,7 +22,7 @@
     font-family: var(--font-sans);
     background-color: #070B16;
     color: #F4EFE6;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 4.25rem;
     overflow-x: clip;
   }
 
@@ -32,6 +33,17 @@
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
   }
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.bg-architectural-grid {
+  background-image:
+    linear-gradient(to right, rgba(232, 213, 181, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(232, 213, 181, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
 }
 
 /* Subtle custom scrollbar for midnight navy aesthetic */

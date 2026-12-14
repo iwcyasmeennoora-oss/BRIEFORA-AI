@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { motion } from 'motion/react';
 import { FileText, Sparkles, CheckSquare, Layers, Send } from 'lucide-react';
 import { WORKFLOW_STEPS, WorkflowStep } from '../data/landingData';
 
 const StepIcon: React.FC<{ name: WorkflowStep['iconName']; className?: string }> = ({
   name,
-  className = 'h-5 w-5',
+  className = 'h-4 w-4',
 }) => {
   switch (name) {
     case 'file-text':
@@ -21,99 +22,65 @@ const StepIcon: React.FC<{ name: WorkflowStep['iconName']; className?: string }>
 };
 
 export const HowItWorksSection: React.FC = () => {
-  const [selectedStep, setSelectedStep] = useState<string>(WORKFLOW_STEPS[0].number);
-
-  const activeStep =
-    WORKFLOW_STEPS.find((step) => step.number === selectedStep) ?? WORKFLOW_STEPS[0];
-
   return (
     <section
       id="how-it-works"
-      className="border-b border-white/[0.06] bg-[#080D1B] py-20 sm:py-24 lg:py-28"
+      className="border-b border-white/[0.06] bg-[#070B16] py-20 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <p className="text-xs font-medium tracking-[0.16em] text-[#D4AF6A] uppercase">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-2xl"
+        >
+          <p className="text-xs font-medium tracking-[0.18em] text-[#D4AF6A] uppercase">
             How It Works
           </p>
-          <h2 className="mt-3 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-tight tracking-[-0.02em] text-[#F8F3EA] text-balance">
-            From raw client brief to confident delivery in five structured stages.
+          <h2 className="mt-3 font-editorial text-[clamp(2.1rem,3.6vw,3.1rem)] font-medium leading-[1.1] tracking-[-0.02em] text-[#F8F3EA] text-balance">
+            Five clear stages from{' '}
+            <span className="italic text-[#E8CFA0]">brief to delivery.</span>
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-[#A8B4CA]">
-            Every project follows a disciplined sequence that preserves agency oversight while
-            eliminating manual scoping friction.
-          </p>
-        </div>
+        </motion.div>
 
-        {/* 5-Step Interactive Grid */}
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {WORKFLOW_STEPS.map((step) => {
-            const isSelected = step.number === selectedStep;
-            return (
-              <button
+        {/* Clean Horizontal Process (Desktop) / Vertical Timeline (Mobile) */}
+        <div className="relative mt-16">
+          <div
+            aria-hidden="true"
+            className="hidden lg:block absolute top-5 left-5 right-5 h-px bg-gradient-to-r from-[#D4AF6A]/45 via-[#E8D5B5]/20 to-[#D4AF6A]/45"
+          />
+
+          <ol className="relative grid gap-10 lg:grid-cols-5 lg:gap-8">
+            {WORKFLOW_STEPS.map((step, index) => (
+              <motion.li
                 key={step.number}
-                type="button"
-                onClick={() => setSelectedStep(step.number)}
-                aria-pressed={isSelected}
-                className={`group flex flex-col justify-between rounded-xl border p-5 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF6A] cursor-pointer ${
-                  isSelected
-                    ? 'border-[#D4AF6A]/55 bg-[#101933] shadow-[0_14px_32px_-16px_rgba(212,175,106,0.22)]'
-                    : 'border-white/[0.08] bg-[#0B1224] hover:border-[#E8D5B5]/25 hover:bg-[#0E162C]'
-                }`}
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{
+                  duration: 0.45,
+                  delay: index * 0.06,
+                  ease: [0.16, 1, 0.3, 1],
+                }}
+                className="group relative flex items-start gap-5 lg:block lg:gap-0"
               >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`font-mono text-xs font-medium tabular-nums ${
-                        isSelected ? 'text-[#D4AF6A]' : 'text-[#7F8CA6] group-hover:text-[#DFC79F]'
-                      }`}
-                    >
-                      {step.number}.
-                    </span>
-                    <span
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${
-                        isSelected
-                          ? 'border-[#D4AF6A]/40 bg-[#D4AF6A]/12 text-[#EADBC2]'
-                          : 'border-white/[0.08] bg-[#070B16] text-[#9AA6BC] group-hover:text-[#EADBC2]'
-                      }`}
-                    >
-                      <StepIcon name={step.iconName} className="h-4 w-4" />
-                    </span>
-                  </div>
+                <div className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#D4AF6A]/40 bg-[#0B1224] text-[#EADBC2] transition-all duration-200 group-hover:scale-105 group-hover:border-[#D4AF6A] group-hover:bg-[#131E3A]">
+                  <StepIcon name={step.iconName} className="h-4 w-4" />
+                </div>
 
-                  <h3 className="mt-5 font-display text-base font-semibold text-[#F8F3EA]">
+                <div className="lg:mt-6">
+                  <span className="font-mono text-xs text-[#D4AF6A] tabular-nums">
+                    {step.number}
+                  </span>
+                  <h3 className="mt-1.5 font-display text-lg font-semibold text-[#F8F3EA]">
                     {step.title}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#9AA6BC]">{step.summary}</p>
                 </div>
-
-                <div className="mt-5 pt-3 border-t border-white/[0.06] text-xs font-medium">
-                  <span className={isSelected ? 'text-[#D4AF6A]' : 'text-[#7F8CA6]'}>
-                    {isSelected ? 'Selected stage' : 'Inspect stage'}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Focused Stage Detail Bar */}
-        <div className="mt-6 rounded-xl border border-[#E8D5B5]/14 bg-[#0B1224] px-5 py-5 sm:px-7 sm:py-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-4">
-              <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#D4AF6A]/35 bg-[#D4AF6A]/10 text-[#EADBC2]">
-                <StepIcon name={activeStep.iconName} className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-xs font-medium text-[#D4AF6A]">
-                  Stage {activeStep.number} — {activeStep.title}
-                </p>
-                <p className="mt-1 max-w-3xl text-sm leading-relaxed text-[#D4DCEA] sm:text-[15px]">
-                  {activeStep.detail}
-                </p>
-              </div>
-            </div>
-          </div>
+              </motion.li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

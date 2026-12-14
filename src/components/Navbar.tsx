@@ -38,8 +38,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onScrollToSection })
     <header
       className={`sticky top-0 z-40 w-full transition-colors duration-200 ${
         scrolled
-          ? 'bg-[#070B16]/92 backdrop-blur-md border-b border-[#E8D5B5]/12'
-          : 'bg-[#070B16]/80 backdrop-blur-sm border-b border-white/[0.06]'
+          ? 'bg-[#070B16]/94 backdrop-blur-md border-b border-[#E8D5B5]/14 shadow-[0_8px_30px_-18px_rgba(0,0,0,0.85)]'
+          : 'bg-[#070B16]/75 backdrop-blur-sm border-b border-white/[0.06]'
       }`}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
@@ -57,7 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onScrollToSection })
         </a>
 
         {/* Zone 2: Primary Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-7" aria-label="Primary Navigation">
+        <nav className="hidden lg:flex items-center gap-8" aria-label="Primary Navigation">
           {NAV_LINKS.map((item) => (
             <a
               key={item.sectionId}
@@ -66,7 +66,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onScrollToSection })
                 e.preventDefault();
                 handleNavClick(item.sectionId);
               }}
-              className="group relative py-2 text-sm font-medium text-[#B8C2D4] transition-colors duration-150 hover:text-[#F8F3EA] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4AF6A] whitespace-nowrap shrink-0"
+              className="group relative py-2 text-[13.5px] font-medium tracking-[0.01em] text-[#B8C2D4] transition-colors duration-150 hover:text-[#F8F3EA] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4AF6A] whitespace-nowrap shrink-0"
             >
               {item.label}
               <span
@@ -82,14 +82,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onScrollToSection })
           <button
             type="button"
             onClick={() => onNavigate('/login')}
-            className="inline-flex h-10 items-center justify-center rounded-lg px-4 text-sm font-medium text-[#EADBC2] transition-colors duration-150 hover:bg-white/[0.05] hover:text-[#F8F3EA] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF6A] whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex h-10 items-center justify-center rounded-lg px-4 text-[13.5px] font-medium text-[#EADBC2] transition-colors duration-150 hover:bg-white/[0.05] hover:text-[#F8F3EA] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF6A] whitespace-nowrap shrink-0 cursor-pointer"
           >
             Sign In
           </button>
           <button
             type="button"
             onClick={() => onNavigate('/start-project')}
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-[#D4AF6A] px-5 text-sm font-semibold text-[#070B16] transition-all duration-150 hover:bg-[#E2BF7D] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F8F3EA] whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex h-10 items-center justify-center rounded-lg bg-[#D4AF6A] px-5 text-[13.5px] font-semibold text-[#070B16] shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-all duration-150 hover:bg-[#E2BF7D] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F8F3EA] whitespace-nowrap shrink-0 cursor-pointer"
           >
             Start Your Project
           </button>
