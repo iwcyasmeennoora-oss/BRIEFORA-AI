@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 import { NAV_LINKS } from '../data/landingData';
+import { useAuth } from '../context/AuthContext';
 import { Logo } from './Logo';
 
 interface NavbarProps {
@@ -9,8 +10,12 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onScrollToSection }) => {
+  const { user, loading: authLoading, hasAgencyAccess, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  const workspacePath = hasAgencyAccess ? '/app/dashboard' : '/portal';
+  const workspaceLabel = hasAgencyAccess ? 'Workspace' : 'Client Portal';
 
   useEffect(() => {
     const handleScroll = () => {
@@ -79,13 +84,39 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onScrollToSection })
 
         {/* Zone 3: Auth & Primary Action */}
         <div className="hidden lg:flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={() => onNavigate('/login')}
-            className="inline-flex h-10 items-center justify-center rounded-lg px-4 text-[13.5px] font-medium text-[#EADBC2] transition-colors duration-150 hover:bg-white/[0.05] hover:text-[#F8F3EA] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF6A] whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Sign In
-          </button>
+          {!authLoading && user ? (
+            <>
+              <button
+                type="button"
+                onClick={() => onNavigate(workspacePath)}
+                className="inline-flex h-10 items-center justify-center rounded-lg px-4 text-[13.5px] font-medium text-[#EADBC2] transition-colors duration-150 hover:bg-white/[0.05] hover:text-[#F8F3EA] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF6A] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {workspaceLabel}
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  await signOut();
+                  onNavigate('/login');
+                }}
+                aria-label="Sign out"
+                title="Sign out"
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-white/10 px-3 text-[13px] font-medium text-[#B8C2D4] transition-colors duration-150 hover:border-[#D4AF6A]/45 hover:text-[#F8F3EA] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5 text-[#D4AF6A]" aria-hidden="true" />
+                <span>Sign Out</span>
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onNavigate('/login')}
+              disabled={authLoading}
+              className="inline-flex h-10 items-center justify-center rounded-lg px-4 text-[13.5px] font-medium text-[#EADBC2] transition-colors duration-150 hover:bg-white/[0.05] hover:text-[#F8F3EA] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF6A] disabled:opacity-60 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Sign In
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onNavigate('/start-project')}
@@ -131,16 +162,43 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onScrollToSection })
           </nav>
 
           <div className="mt-4 flex flex-col gap-2.5 border-t border-white/10 pt-4 sm:flex-row">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onNavigate('/login');
-              }}
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg border border-[#E8D5B5]/25 px-4 text-sm font-medium text-[#F4EFE6] transition-colors hover:bg-white/[0.05] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] cursor-pointer"
-            >
-              Sign In
-            </button>
+            {!authLoading && user ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onNavigate(workspacePath);
+                  }}
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg border border-[#E8D5B5]/25 px-4 text-sm font-medium text-[#F4EFE6] transition-colors hover:bg-white/[0.05] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] cursor-pointer"
+                >
+                  {workspaceLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setMobileOpen(false);
+                    await signOut();
+                    onNavigate('/login');
+                  }}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-white/10 px-4 text-sm font-medium text-[#B8C2D4] transition-colors hover:bg-white/[0.05] cursor-pointer"
+                >
+                  <LogOut className="h-4 w-4 text-[#D4AF6A]" aria-hidden="true" />
+                  <span>Sign Out</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onNavigate('/login');
+                }}
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg border border-[#E8D5B5]/25 px-4 text-sm font-medium text-[#F4EFE6] transition-colors hover:bg-white/[0.05] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] cursor-pointer"
+              >
+                Sign In
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {

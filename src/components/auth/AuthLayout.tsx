@@ -75,10 +75,10 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
             )}
           </div>
 
-          {/* Quiet Security & Demo Notice */}
+          {/* Quiet Security Notice */}
           <div className="mt-5 flex items-center justify-center gap-2 text-center text-xs text-[#7F8CA6]">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
-            <span>Demo UI Preview · No credentials or sessions are persisted.</span>
+            <span>Protected by Supabase Auth · Encrypted session management.</span>
           </div>
         </div>
       </main>

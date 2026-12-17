@@ -4,6 +4,7 @@ import {
   FolderKanban,
   Inbox,
   LayoutDashboard,
+  LogOut,
   Menu,
   Plus,
   Settings,
@@ -11,6 +12,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { Logo } from '../Logo';
 
 export type AgencyNavSection =
@@ -58,11 +60,33 @@ export const AgencyLayout: React.FC<AgencyLayoutProps> = ({
   onNavigate,
   children,
 }) => {
+  const { user, profile, activeAgency, signOut } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const displayName =
+    profile?.full_name?.trim() ||
+    (typeof user?.user_metadata?.full_name === 'string'
+      ? user.user_metadata.full_name.trim()
+      : '') ||
+    user?.email ||
+    'Agency User';
+
+  const roleLabel =
+    activeAgency?.role === 'agency_admin'
+      ? 'Agency Admin'
+      : activeAgency?.role === 'project_manager'
+        ? 'Project Manager'
+        : 'Team Member';
 
   const handleNavClick = (path: string) => {
     setMobileMenuOpen(false);
     onNavigate(path);
+  };
+
+  const handleSignOut = async () => {
+    setMobileMenuOpen(false);
+    await signOut();
+    onNavigate('/login');
   };
 
   const renderNavContent = () => (
@@ -144,11 +168,33 @@ export const AgencyLayout: React.FC<AgencyLayoutProps> = ({
         </div>
       </div>
 
-      {/* Bottom Workspace Notice */}
+      {/* Bottom Account & Workspace Notice */}
       <div className="space-y-3 border-t border-white/[0.07] pt-4">
-        <div className="flex items-start gap-2 rounded-xl border border-white/[0.07] bg-[#070B16]/75 px-3 py-2.5 text-[11px] leading-relaxed text-[#8E9BB3]">
+        <div className="rounded-xl border border-white/[0.07] bg-[#070B16]/75 px-3 py-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-xs font-medium text-[#F8F3EA]">{displayName}</p>
+            <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#D4AF6A]">
+              {roleLabel}
+            </span>
+          </div>
+          {activeAgency?.agency?.name && (
+            <p className="mt-0.5 truncate text-[11px] text-[#8E9BB3]">
+              {activeAgency.agency.name}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="mt-2.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-[#EADBC2] transition-colors hover:text-[#D4AF6A] cursor-pointer"
+          >
+            <LogOut className="h-3 w-3" aria-hidden="true" />
+            <span>Sign Out</span>
+          </button>
+        </div>
+
+        <div className="flex items-start gap-2 rounded-xl border border-white/[0.05] bg-[#070B16]/45 px-3 py-2 text-[11px] leading-relaxed text-[#7F8CA6]">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
-          <span>Demo workspace · Changes stay in session state only.</span>
+          <span>Authenticated via Supabase · Sample project metrics shown until Phase 7C.</span>
         </div>
 
         <a

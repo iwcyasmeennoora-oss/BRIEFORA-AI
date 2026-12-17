@@ -33,6 +33,18 @@
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
   }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #070B16 inset;
+    box-shadow: 0 0 0 1000px #070B16 inset;
+    -webkit-text-fill-color: #F8F3EA;
+    caret-color: #F8F3EA;
+    transition: background-color 9999s ease-out 0s;
+  }
 }
 
 .font-editorial {

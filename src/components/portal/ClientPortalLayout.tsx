@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowLeft, Info, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Info, LogOut, ShieldCheck } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { Logo } from '../Logo';
 
 interface ClientPortalLayoutProps {
@@ -13,6 +14,10 @@ export const ClientPortalLayout: React.FC<ClientPortalLayoutProps> = ({
   onNavigate,
   children,
 }) => {
+  const { user, profile, signOut } = useAuth();
+  const displayName =
+    profile?.full_name?.trim() || user?.email || 'Client Portal';
+
   return (
     <div className="relative flex min-h-screen flex-col bg-[#070B16] text-[#F4EFE6]">
       {/* Subtle ambient champagne radiance */}
@@ -38,7 +43,7 @@ export const ClientPortalLayout: React.FC<ClientPortalLayoutProps> = ({
             </a>
 
             <span className="hidden border-l border-white/10 pl-4 text-xs tracking-wide text-[#94A3BD] sm:inline-block">
-              Client Portal · Demo Preview
+              Client Portal · {displayName}
             </span>
           </div>
 
@@ -67,6 +72,18 @@ export const ClientPortalLayout: React.FC<ClientPortalLayoutProps> = ({
             >
               Homepage
             </a>
+
+            <button
+              type="button"
+              onClick={async () => {
+                await signOut();
+                onNavigate('/login');
+              }}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/10 px-3 text-xs font-medium text-[#EADBC2] transition-colors hover:border-[#D4AF6A]/45 hover:text-[#F8F3EA] whitespace-nowrap cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5 text-[#D4AF6A]" aria-hidden="true" />
+              <span>Sign Out</span>
+            </button>
           </div>
         </div>
       </header>

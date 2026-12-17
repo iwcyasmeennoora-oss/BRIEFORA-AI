@@ -35,6 +35,9 @@ import { LoginPage } from './components/auth/LoginPage';
 import { SignupPage } from './components/auth/SignupPage';
 import { ForgotPasswordPage } from './components/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from './components/auth/ResetPasswordPage';
+import { OnboardingPage } from './components/auth/OnboardingPage';
+import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { SubmittedBriefRecord } from './types/briefWizard';
 import { useAgencyWorkspaceState } from './hooks/useAgencyWorkspaceState';
 import {
@@ -54,7 +57,15 @@ function getCurrentRoute(): RouteState {
   };
 }
 
-export default function App() {
+function AppContent() {
+  const {
+    user,
+    loading: authLoading,
+    hasAgencyAccess,
+    isPasswordRecovery,
+    isEmailVerificationCallback,
+    authCallbackError,
+  } = useAuth();
   const [route, setRoute] = useState<RouteState>(getCurrentRoute);
   const [demoOpen, setDemoOpen] = useState(false);
   const [submittedBriefs, setSubmittedBriefs] = useState<Record<string, SubmittedBriefRecord>>({});
@@ -74,6 +85,45 @@ export default function App() {
     setRoute({ pathname: url.pathname, search: url.search });
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
+
+  const normalizedPath = route.pathname.replace(/\/+$/, '') || '/';
+  const fullPath = `${normalizedPath}${route.search}`;
+
+  useEffect(() => {
+    if (isPasswordRecovery && normalizedPath !== '/reset-password') {
+      navigateTo('/reset-password');
+      return;
+    }
+
+    if (authLoading) return;
+
+    if (
+      authCallbackError &&
+      normalizedPath !== '/login' &&
+      normalizedPath !== '/reset-password'
+    ) {
+      navigateTo('/login');
+      return;
+    }
+
+    if (
+      user &&
+      !isPasswordRecovery &&
+      isEmailVerificationCallback &&
+      normalizedPath === '/'
+    ) {
+      navigateTo(hasAgencyAccess ? '/app/dashboard' : '/onboarding');
+    }
+  }, [
+    authLoading,
+    user,
+    hasAgencyAccess,
+    isPasswordRecovery,
+    isEmailVerificationCallback,
+    authCallbackError,
+    normalizedPath,
+    navigateTo,
+  ]);
 
   const handleBriefSubmitted = useCallback(
     (record: SubmittedBriefRecord) => {
@@ -111,8 +161,6 @@ export default function App() {
       performScroll();
     }
   }, []);
-
-  const normalizedPath = route.pathname.replace(/\/+$/, '') || '/';
 
   if (normalizedPath === '/start-project') {
     const params = new URLSearchParams(route.search);
@@ -160,29 +208,47 @@ export default function App() {
     const resolvedReference = reference.trim() || 'DEMO-BRF-FIT24';
 
     return (
-      <BriefAnalysisPage
-        reference={resolvedReference}
-        sessionBrief={submittedBriefs[resolvedReference]}
+      <ProtectedRoute
+        currentPath={fullPath}
+        requireAgencyAccess
         onNavigate={navigateTo}
-      />
+      >
+        <BriefAnalysisPage
+          reference={resolvedReference}
+          sessionBrief={submittedBriefs[resolvedReference]}
+          onNavigate={navigateTo}
+        />
+      </ProtectedRoute>
     );
   }
 
   if (normalizedPath === '/app/dashboard') {
     return (
-      <AgencyDashboardPage
-        requests={agency.requests}
-        projects={agency.projects}
-        activities={agency.activities}
-        teamMembers={agency.teamMembers}
+      <ProtectedRoute
+        currentPath={fullPath}
+        requireAgencyAccess
         onNavigate={navigateTo}
-      />
+      >
+        <AgencyDashboardPage
+          requests={agency.requests}
+          projects={agency.projects}
+          activities={agency.activities}
+          teamMembers={agency.teamMembers}
+          onNavigate={navigateTo}
+        />
+      </ProtectedRoute>
     );
   }
 
   if (normalizedPath === '/app/requests') {
     return (
-      <RequestInboxPage requests={agency.requests} onNavigate={navigateTo} />
+      <ProtectedRoute
+        currentPath={fullPath}
+        requireAgencyAccess
+        onNavigate={navigateTo}
+      >
+        <RequestInboxPage requests={agency.requests} onNavigate={navigateTo} />
+      </ProtectedRoute>
     );
   }
 
@@ -197,28 +263,40 @@ export default function App() {
     const matchedRequest = agency.requests.find((r) => r.id === requestId);
 
     return (
-      <RequestReviewPage
-        request={matchedRequest}
-        openRequestsCount={agency.openRequestsCount}
+      <ProtectedRoute
+        currentPath={fullPath}
+        requireAgencyAccess
         onNavigate={navigateTo}
-        onSaveAnalysis={agency.saveRequestAnalysis}
-        onRequestClarification={agency.requestClarification}
-        onAddInternalNote={agency.addInternalNote}
-        onApproveScope={agency.approveRequestScope}
-        onRejectRequest={agency.rejectRequest}
-        onConvertToProject={agency.convertRequestToProject}
-      />
+      >
+        <RequestReviewPage
+          request={matchedRequest}
+          openRequestsCount={agency.openRequestsCount}
+          onNavigate={navigateTo}
+          onSaveAnalysis={agency.saveRequestAnalysis}
+          onRequestClarification={agency.requestClarification}
+          onAddInternalNote={agency.addInternalNote}
+          onApproveScope={agency.approveRequestScope}
+          onRejectRequest={agency.rejectRequest}
+          onConvertToProject={agency.convertRequestToProject}
+        />
+      </ProtectedRoute>
     );
   }
 
   if (normalizedPath === '/app/projects') {
     return (
-      <ProjectsDirectoryPage
-        projects={agency.projects}
-        teamMembers={agency.teamMembers}
-        openRequestsCount={agency.openRequestsCount}
+      <ProtectedRoute
+        currentPath={fullPath}
+        requireAgencyAccess
         onNavigate={navigateTo}
-      />
+      >
+        <ProjectsDirectoryPage
+          projects={agency.projects}
+          teamMembers={agency.teamMembers}
+          openRequestsCount={agency.openRequestsCount}
+          onNavigate={navigateTo}
+        />
+      </ProtectedRoute>
     );
   }
 
@@ -233,60 +311,86 @@ export default function App() {
     const matchedProject = agency.projects.find((p) => p.id === projectId);
 
     return (
-      <ProjectWorkspacePage
-        project={matchedProject}
-        activities={agency.activities}
-        teamMembers={agency.teamMembers}
-        openRequestsCount={agency.openRequestsCount}
+      <ProtectedRoute
+        currentPath={fullPath}
+        requireAgencyAccess
         onNavigate={navigateTo}
-        onUpdateProjectMeta={agency.updateProjectMeta}
-        onSaveMilestone={agency.saveProjectMilestone}
-        onToggleMilestoneVisibility={agency.toggleMilestoneVisibility}
-        onSaveTask={agency.saveProjectTask}
-        onUpdateTaskStatus={agency.updateTaskStatus}
-        onUpdateTaskPriority={agency.updateTaskPriority}
-        onAddTaskComment={agency.addTaskComment}
-        onPublishUpdate={agency.publishProjectUpdate}
-        onToggleUpdatePublished={agency.toggleProjectUpdatePublished}
-      />
+      >
+        <ProjectWorkspacePage
+          project={matchedProject}
+          activities={agency.activities}
+          teamMembers={agency.teamMembers}
+          openRequestsCount={agency.openRequestsCount}
+          onNavigate={navigateTo}
+          onUpdateProjectMeta={agency.updateProjectMeta}
+          onSaveMilestone={agency.saveProjectMilestone}
+          onToggleMilestoneVisibility={agency.toggleMilestoneVisibility}
+          onSaveTask={agency.saveProjectTask}
+          onUpdateTaskStatus={agency.updateTaskStatus}
+          onUpdateTaskPriority={agency.updateTaskPriority}
+          onAddTaskComment={agency.addTaskComment}
+          onPublishUpdate={agency.publishProjectUpdate}
+          onToggleUpdatePublished={agency.toggleProjectUpdatePublished}
+        />
+      </ProtectedRoute>
     );
   }
 
   if (normalizedPath === '/app/tasks') {
     return (
-      <AgencyTasksPage
-        projects={agency.projects}
-        teamMembers={agency.teamMembers}
-        openRequestsCount={agency.openRequestsCount}
+      <ProtectedRoute
+        currentPath={fullPath}
+        requireAgencyAccess
         onNavigate={navigateTo}
-        onUpdateTaskStatus={agency.updateTaskStatus}
-      />
+      >
+        <AgencyTasksPage
+          projects={agency.projects}
+          teamMembers={agency.teamMembers}
+          openRequestsCount={agency.openRequestsCount}
+          onNavigate={navigateTo}
+          onUpdateTaskStatus={agency.updateTaskStatus}
+        />
+      </ProtectedRoute>
     );
   }
 
   if (normalizedPath === '/app/team') {
     return (
-      <AgencyTeamPlaceholderPage
-        teamMembers={agency.teamMembers}
-        openRequestsCount={agency.openRequestsCount}
+      <ProtectedRoute
+        currentPath={fullPath}
+        requireAgencyAccess
         onNavigate={navigateTo}
-      />
+      >
+        <AgencyTeamPlaceholderPage
+          teamMembers={agency.teamMembers}
+          openRequestsCount={agency.openRequestsCount}
+          onNavigate={navigateTo}
+        />
+      </ProtectedRoute>
     );
   }
 
   if (normalizedPath === '/app/settings') {
     return (
-      <AgencySettingsPlaceholderPage
-        openRequestsCount={agency.openRequestsCount}
+      <ProtectedRoute
+        currentPath={fullPath}
+        requireAgencyAccess
         onNavigate={navigateTo}
-      />
+      >
+        <AgencySettingsPlaceholderPage
+          openRequestsCount={agency.openRequestsCount}
+          onNavigate={navigateTo}
+        />
+      </ProtectedRoute>
     );
   }
 
   if (normalizedPath === '/portal') {
     const clientProjects = selectClientPortalProjects(agency.projects);
     return (
-      <ClientPortalListPage projects={clientProjects} onNavigate={navigateTo} />
+      <ProtectedRoute currentPath={fullPath} onNavigate={navigateTo}>
+        <ClientPortalListPage projects={clientProjects} onNavigate={navigateTo} />
+      </ProtectedRoute>
     );
   }
 
@@ -301,19 +405,30 @@ export default function App() {
     const clientProject = selectClientPortalProjectDetail(projectId, agency.projects);
 
     return (
-      <ClientPortalProjectPage
-        project={clientProject}
-        onNavigate={navigateTo}
-        onAnswerClarification={agency.answerProjectClarification}
-        onAddComment={agency.addClientPortalComment}
-        onAddFiles={agency.addClientPortalFiles}
-        onRemoveFile={agency.removeClientPortalFile}
-      />
+      <ProtectedRoute currentPath={fullPath} onNavigate={navigateTo}>
+        <ClientPortalProjectPage
+          project={clientProject}
+          onNavigate={navigateTo}
+          onAnswerClarification={agency.answerProjectClarification}
+          onAddComment={agency.addClientPortalComment}
+          onAddFiles={agency.addClientPortalFiles}
+          onRemoveFile={agency.removeClientPortalFile}
+        />
+      </ProtectedRoute>
+    );
+  }
+
+  if (normalizedPath === '/onboarding') {
+    return (
+      <ProtectedRoute currentPath={fullPath} onNavigate={navigateTo}>
+        <OnboardingPage onNavigate={navigateTo} />
+      </ProtectedRoute>
     );
   }
 
   if (normalizedPath === '/login') {
-    return <LoginPage onNavigate={navigateTo} />;
+    const params = new URLSearchParams(route.search);
+    return <LoginPage onNavigate={navigateTo} redirectTo={params.get('redirect')} />;
   }
 
   if (normalizedPath === '/signup') {
@@ -363,5 +478,13 @@ export default function App() {
         onNavigate={navigateTo}
       />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }
