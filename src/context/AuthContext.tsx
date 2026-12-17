@@ -34,7 +34,7 @@ function formatAuthError(error: { message?: string } | null | undefined, fallbac
     return 'Incorrect email address or password. Please verify your credentials and try again.';
   }
   if (/email not confirmed/i.test(msg)) {
-    return 'Please confirm your email address using the verification link sent to your inbox before signing in.';
+    return 'This account is still awaiting email confirmation. Confirm or delete this pending user in Supabase Authentication → Users, then sign in or sign up again.';
   }
   if (/user already registered/i.test(msg)) {
     return 'An account with this email address already exists. Sign in or reset your password instead.';
@@ -325,8 +325,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         const trimmedName = fullName.trim();
         const trimmedEmail = email.trim();
-        const emailRedirectTo =
-          typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined;
 
         const { data, error } = await supabase.auth.signUp({
           email: trimmedEmail,
@@ -335,7 +333,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             data: {
               full_name: trimmedName,
             },
-            emailRedirectTo,
           },
         });
 

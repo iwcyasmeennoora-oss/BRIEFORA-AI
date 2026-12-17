@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { AlertCircle, CheckCircle2, Loader2, Mail } from 'lucide-react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 import { AuthLayout } from './AuthLayout';
 import { PasswordInput } from './PasswordInput';
 import { useAuth } from '../../context/AuthContext';
@@ -37,7 +37,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectTo }) 
     isSupabaseConfigured,
     configError,
     signIn,
-    resendConfirmationEmail,
     clearAuthCallbackError,
   } = useAuth();
 
@@ -48,7 +47,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectTo }) 
   const [submittedOnce, setSubmittedOnce] = useState(false);
   const [status, setStatus] = useState<'idle' | 'submitting' | 'error'>('idle');
   const [serverError, setServerError] = useState<string | null>(null);
-  const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent'>('idle');
 
   const safeRedirect = sanitizeRedirectPath(redirectTo);
 
@@ -73,7 +71,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectTo }) 
     if (status === 'error') {
       setStatus('idle');
       setServerError(null);
-      setResendState('idle');
     }
     if (submittedOnce) {
       setErrors((prev) => ({ ...prev, email: validateEmail(value) }));
@@ -98,7 +95,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectTo }) 
 
     setSubmittedOnce(true);
     setServerError(null);
-    setResendState('idle');
     if (authCallbackError) clearAuthCallbackError();
 
     const validationErrors = runValidation(email, password);
@@ -121,22 +117,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectTo }) 
     setPassword('');
     setStatus('idle');
   };
-
-  const handleResendConfirmation = async () => {
-    if (!email.trim() || resendState === 'sending') return;
-    setResendState('sending');
-    const result = await resendConfirmationEmail(email);
-    if (result.error) {
-      setServerError(result.error);
-      setResendState('idle');
-      return;
-    }
-    setResendState('sent');
-  };
-
-  const showResendOption = Boolean(
-    serverError && /confirm your email/i.test(serverError) && validateEmail(email) === undefined
-  );
 
   if (authLoading) {
     return (
@@ -201,31 +181,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectTo }) 
                   'Please review the highlighted fields before signing in.'}
               </span>
             </div>
-
-            {showResendOption && (
-              <div className="mt-2.5 border-t border-[#E57373]/25 pt-2">
-                {resendState === 'sent' ? (
-                  <p className="inline-flex items-center gap-1.5 text-[#EADBC2]">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#D4AF6A]" aria-hidden="true" />
-                    <span>Confirmation email re-sent. Check your inbox.</span>
-                  </p>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleResendConfirmation}
-                    disabled={resendState === 'sending'}
-                    className="inline-flex items-center gap-1.5 font-medium text-[#EADBC2] underline-offset-2 hover:underline disabled:opacity-60 cursor-pointer"
-                  >
-                    <Mail className="h-3.5 w-3.5 text-[#D4AF6A]" aria-hidden="true" />
-                    <span>
-                      {resendState === 'sending'
-                        ? 'Sending confirmation email…'
-                        : 'Resend confirmation email'}
-                    </span>
-                  </button>
-                )}
-              </div>
-            )}
           </div>
         )}
 

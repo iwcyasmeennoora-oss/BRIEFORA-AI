@@ -46,6 +46,43 @@ export interface BriefFormData {
   referenceFiles: SelectedBriefFile[];
 }
 
+export type ClientRequestStatus =
+  | 'New'
+  | 'Analysing'
+  | 'Needs Clarification'
+  | 'In Review'
+  | 'Approved'
+  | 'Rejected'
+  | 'Converted';
+
+export interface PersistedClientRequest {
+  id: string;
+  agencyId: string;
+  clientUserId: string | null;
+  referenceCode: string;
+  projectType: ProjectTypeId;
+  businessName: string;
+  industry: string;
+  targetAudience: string;
+  businessDescription: string;
+  whatToBuild: string;
+  problemToSolve: string;
+  objectives: string;
+  requiredFeatures: string[];
+  otherFeatures: string;
+  requiredIntegrations: string;
+  technicalRequirements: string;
+  budgetRange: string;
+  preferredDeadline: string;
+  timelineNotes: string;
+  selectedPlan: string | null;
+  status: ClientRequestStatus;
+  rejectionReason: string | null;
+  submittedAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface SubmittedBriefRecord {
   reference: string;
   submittedAt: string;

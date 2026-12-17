@@ -176,11 +176,11 @@ export const BriefWizardLayout: React.FC<BriefWizardLayoutProps> = ({
           {children}
         </div>
 
-        {/* Quiet Demo Notice */}
+        {/* Workspace Persistence Notice */}
         <div className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-[#7F8CA6]">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
           <span>
-            Interactive Brief Intake Preview · Submissions stay in-session only and are not stored on a server.
+            Protected Client Intake · Submitted briefs are securely saved to your workspace.
           </span>
         </div>
       </main>

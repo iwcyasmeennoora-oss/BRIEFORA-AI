@@ -38,7 +38,6 @@ import { ResetPasswordPage } from './components/auth/ResetPasswordPage';
 import { OnboardingPage } from './components/auth/OnboardingPage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { SubmittedBriefRecord } from './types/briefWizard';
 import { useAgencyWorkspaceState } from './hooks/useAgencyWorkspaceState';
 import {
   selectClientPortalProjectDetail,
@@ -68,7 +67,6 @@ function AppContent() {
   } = useAuth();
   const [route, setRoute] = useState<RouteState>(getCurrentRoute);
   const [demoOpen, setDemoOpen] = useState(false);
-  const [submittedBriefs, setSubmittedBriefs] = useState<Record<string, SubmittedBriefRecord>>({});
   const agency = useAgencyWorkspaceState();
 
   useEffect(() => {
@@ -125,17 +123,6 @@ function AppContent() {
     navigateTo,
   ]);
 
-  const handleBriefSubmitted = useCallback(
-    (record: SubmittedBriefRecord) => {
-      setSubmittedBriefs((prev) => ({
-        ...prev,
-        [record.reference]: record,
-      }));
-      agency.registerSubmittedBrief(record);
-    },
-    [agency]
-  );
-
   const scrollToSection = useCallback((sectionId: string) => {
     const performScroll = () => {
       if (sectionId === 'home') {
@@ -167,25 +154,25 @@ function AppContent() {
     return (
       <BriefWizardPage
         selectedPlan={params.get('plan')}
+        agencyParam={params.get('agency')}
         onNavigate={navigateTo}
-        onSubmitBrief={handleBriefSubmitted}
       />
     );
   }
 
-  if (normalizedPath.startsWith('/request/')) {
-    const rawReference = normalizedPath.slice('/request/'.length);
-    let reference = rawReference;
+  if (normalizedPath === '/request' || normalizedPath.startsWith('/request/')) {
+    const rawIdOrRef =
+      normalizedPath === '/request' ? '' : normalizedPath.slice('/request/'.length);
+    let requestIdOrReference = rawIdOrRef;
     try {
-      reference = decodeURIComponent(rawReference);
+      requestIdOrReference = decodeURIComponent(rawIdOrRef);
     } catch {
-      reference = rawReference;
+      requestIdOrReference = rawIdOrRef;
     }
 
     return (
       <RequestStatusPage
-        reference={reference || 'DEMO-REQUEST'}
-        record={submittedBriefs[reference]}
+        requestIdOrReference={requestIdOrReference}
         onNavigate={navigateTo}
       />
     );
@@ -215,7 +202,6 @@ function AppContent() {
       >
         <BriefAnalysisPage
           reference={resolvedReference}
-          sessionBrief={submittedBriefs[resolvedReference]}
           onNavigate={navigateTo}
         />
       </ProtectedRoute>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { AlertCircle, Check, CheckCircle2, Copy, Loader2, Mail } from 'lucide-react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 import { AuthLayout } from './AuthLayout';
 import { PasswordInput } from './PasswordInput';
 import { useAuth } from '../../context/AuthContext';
@@ -32,7 +32,6 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
     isSupabaseConfigured,
     configError,
     signUp,
-    resendConfirmationEmail,
   } = useAuth();
 
   const [fullName, setFullName] = useState('');
@@ -45,12 +44,6 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
   const [status, setStatus] = useState<'idle' | 'submitting' | 'confirm-email' | 'error'>('idle');
   const [serverError, setServerError] = useState<string | null>(null);
   const [confirmedTargetEmail, setConfirmedTargetEmail] = useState('');
-  const [resendState, setResendState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
-  const [resendError, setResendError] = useState<string | null>(null);
-  const [copiedRedirect, setCopiedRedirect] = useState(false);
-
-  const redirectWildcardUrl =
-    typeof window !== 'undefined' ? `${window.location.origin}/**` : '';
 
   useEffect(() => {
     if (authLoading || !user || isPasswordRecovery) return;
@@ -123,19 +116,6 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
     setStatus('idle');
   };
 
-  const handleResendEmail = async () => {
-    if (!confirmedTargetEmail || resendState === 'sending') return;
-    setResendState('sending');
-    setResendError(null);
-    const result = await resendConfirmationEmail(confirmedTargetEmail);
-    if (result.error) {
-      setResendError(result.error);
-      setResendState('error');
-      return;
-    }
-    setResendState('sent');
-  };
-
   if (authLoading) {
     return (
       <AuthLayout
@@ -190,38 +170,37 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
           className="rounded-xl border border-[#D4AF6A]/40 bg-[#080E1F] p-5 text-sm"
         >
           <div className="flex items-start gap-3">
-            <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
             <div>
               <p className="font-display text-base font-semibold text-[#F8F3EA]">
-                Confirm your email address
+                Disable email confirmation in Supabase
               </p>
               <p className="mt-2 text-xs leading-relaxed text-[#B2BDD0] sm:text-sm">
-                We sent a verification link to{' '}
-                <span className="font-medium text-[#EADBC2]">{confirmedTargetEmail}</span>. Open
-                that link to activate your account, then sign in to finish workspace onboarding.
+                Account created for{' '}
+                <span className="font-medium text-[#EADBC2]">{confirmedTargetEmail}</span>, but
+                Supabase currently requires email verification before issuing a session. To allow
+                instant sign-up without email confirmation, go to{' '}
+                <span className="font-medium text-[#EADBC2]">
+                  Supabase Dashboard → Authentication → Providers → Email
+                </span>{' '}
+                and turn OFF <span className="font-medium text-[#EADBC2]">Confirm email</span>, then
+                delete this pending user in{' '}
+                <span className="font-medium text-[#EADBC2]">Authentication → Users</span> and sign
+                up again.
               </p>
-
-              {resendState === 'sent' && (
-                <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#EADBC2]">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#D4AF6A]" aria-hidden="true" />
-                  <span>Confirmation email re-sent.</span>
-                </p>
-              )}
-
-              {resendState === 'error' && resendError && (
-                <p className="mt-3 text-xs text-[#F29B9B]">{resendError}</p>
-              )}
             </div>
           </div>
 
           <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
             <button
               type="button"
-              onClick={handleResendEmail}
-              disabled={resendState === 'sending'}
-              className="inline-flex min-h-[42px] flex-1 items-center justify-center rounded-lg border border-[#E8D5B5]/25 px-4 text-xs font-medium text-[#F4EFE6] transition-colors hover:border-[#D4AF6A]/45 hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] disabled:opacity-60 cursor-pointer"
+              onClick={() => {
+                setStatus('idle');
+                setSubmittedOnce(false);
+              }}
+              className="inline-flex min-h-[42px] flex-1 items-center justify-center rounded-lg border border-[#E8D5B5]/25 px-4 text-xs font-medium text-[#F4EFE6] transition-colors hover:border-[#D4AF6A]/45 hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] cursor-pointer"
             >
-              {resendState === 'sending' ? 'Resending…' : 'Resend Email'}
+              Back to Sign Up
             </button>
             <button
               type="button"
@@ -231,42 +210,6 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
               Continue to Sign In
             </button>
           </div>
-
-          {redirectWildcardUrl && (
-            <div className="mt-4 rounded-lg border border-white/[0.08] bg-[#070B16]/80 p-3 text-[11px] leading-relaxed text-[#9AA6BC]">
-              <p>
-                If the email link opens <span className="text-[#EADBC2]">localhost</span> instead of
-                this app, add this URL to Supabase{' '}
-                <span className="text-[#EADBC2]">Authentication → URL Configuration → Redirect URLs</span>:
-              </p>
-              <div className="mt-2 flex items-center justify-between gap-2 rounded border border-white/[0.08] bg-[#0B1122] px-2.5 py-1.5">
-                <code className="truncate font-mono text-[10px] text-[#EADBC2]">
-                  {redirectWildcardUrl}
-                </code>
-                <button
-                  type="button"
-                  onClick={() => {
-                    void navigator.clipboard?.writeText(redirectWildcardUrl);
-                    setCopiedRedirect(true);
-                    setTimeout(() => setCopiedRedirect(false), 2000);
-                  }}
-                  className="inline-flex shrink-0 items-center gap-1 text-[10px] font-medium text-[#D4AF6A] hover:text-[#EADBC2] cursor-pointer"
-                >
-                  {copiedRedirect ? (
-                    <>
-                      <Check className="h-3 w-3" aria-hidden="true" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3 w-3" aria-hidden="true" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
