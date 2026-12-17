@@ -19,11 +19,28 @@ import { DemoModal } from './components/DemoModal';
 import { BriefWizardPage } from './components/brief/BriefWizardPage';
 import { RequestStatusPage } from './components/brief/RequestStatusPage';
 import { BriefAnalysisPage } from './components/analysis/BriefAnalysisPage';
+import { AgencyDashboardPage } from './components/agency/AgencyDashboardPage';
+import { RequestInboxPage } from './components/agency/RequestInboxPage';
+import { RequestReviewPage } from './components/agency/RequestReviewPage';
+import { ProjectWorkspacePage } from './components/agency/ProjectWorkspacePage';
+import {
+  AgencySettingsPlaceholderPage,
+  AgencyTasksPage,
+  AgencyTeamPlaceholderPage,
+  ProjectsDirectoryPage,
+} from './components/agency/AgencySecondaryPages';
+import { ClientPortalListPage } from './components/portal/ClientPortalListPage';
+import { ClientPortalProjectPage } from './components/portal/ClientPortalProjectPage';
 import { LoginPage } from './components/auth/LoginPage';
 import { SignupPage } from './components/auth/SignupPage';
 import { ForgotPasswordPage } from './components/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from './components/auth/ResetPasswordPage';
 import { SubmittedBriefRecord } from './types/briefWizard';
+import { useAgencyWorkspaceState } from './hooks/useAgencyWorkspaceState';
+import {
+  selectClientPortalProjectDetail,
+  selectClientPortalProjects,
+} from './selectors/clientPortalSelectors';
 
 interface RouteState {
   pathname: string;
@@ -41,6 +58,7 @@ export default function App() {
   const [route, setRoute] = useState<RouteState>(getCurrentRoute);
   const [demoOpen, setDemoOpen] = useState(false);
   const [submittedBriefs, setSubmittedBriefs] = useState<Record<string, SubmittedBriefRecord>>({});
+  const agency = useAgencyWorkspaceState();
 
   useEffect(() => {
     const handlePopState = () => {
@@ -57,12 +75,16 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  const handleBriefSubmitted = useCallback((record: SubmittedBriefRecord) => {
-    setSubmittedBriefs((prev) => ({
-      ...prev,
-      [record.reference]: record,
-    }));
-  }, []);
+  const handleBriefSubmitted = useCallback(
+    (record: SubmittedBriefRecord) => {
+      setSubmittedBriefs((prev) => ({
+        ...prev,
+        [record.reference]: record,
+      }));
+      agency.registerSubmittedBrief(record);
+    },
+    [agency]
+  );
 
   const scrollToSection = useCallback((sectionId: string) => {
     const performScroll = () => {
@@ -142,6 +164,150 @@ export default function App() {
         reference={resolvedReference}
         sessionBrief={submittedBriefs[resolvedReference]}
         onNavigate={navigateTo}
+      />
+    );
+  }
+
+  if (normalizedPath === '/app/dashboard') {
+    return (
+      <AgencyDashboardPage
+        requests={agency.requests}
+        projects={agency.projects}
+        activities={agency.activities}
+        teamMembers={agency.teamMembers}
+        onNavigate={navigateTo}
+      />
+    );
+  }
+
+  if (normalizedPath === '/app/requests') {
+    return (
+      <RequestInboxPage requests={agency.requests} onNavigate={navigateTo} />
+    );
+  }
+
+  if (normalizedPath.startsWith('/app/requests/')) {
+    const rawId = normalizedPath.slice('/app/requests/'.length);
+    let requestId = rawId;
+    try {
+      requestId = decodeURIComponent(rawId);
+    } catch {
+      requestId = rawId;
+    }
+    const matchedRequest = agency.requests.find((r) => r.id === requestId);
+
+    return (
+      <RequestReviewPage
+        request={matchedRequest}
+        openRequestsCount={agency.openRequestsCount}
+        onNavigate={navigateTo}
+        onSaveAnalysis={agency.saveRequestAnalysis}
+        onRequestClarification={agency.requestClarification}
+        onAddInternalNote={agency.addInternalNote}
+        onApproveScope={agency.approveRequestScope}
+        onRejectRequest={agency.rejectRequest}
+        onConvertToProject={agency.convertRequestToProject}
+      />
+    );
+  }
+
+  if (normalizedPath === '/app/projects') {
+    return (
+      <ProjectsDirectoryPage
+        projects={agency.projects}
+        teamMembers={agency.teamMembers}
+        openRequestsCount={agency.openRequestsCount}
+        onNavigate={navigateTo}
+      />
+    );
+  }
+
+  if (normalizedPath.startsWith('/app/projects/')) {
+    const rawId = normalizedPath.slice('/app/projects/'.length);
+    let projectId = rawId;
+    try {
+      projectId = decodeURIComponent(rawId);
+    } catch {
+      projectId = rawId;
+    }
+    const matchedProject = agency.projects.find((p) => p.id === projectId);
+
+    return (
+      <ProjectWorkspacePage
+        project={matchedProject}
+        activities={agency.activities}
+        teamMembers={agency.teamMembers}
+        openRequestsCount={agency.openRequestsCount}
+        onNavigate={navigateTo}
+        onUpdateProjectMeta={agency.updateProjectMeta}
+        onSaveMilestone={agency.saveProjectMilestone}
+        onToggleMilestoneVisibility={agency.toggleMilestoneVisibility}
+        onSaveTask={agency.saveProjectTask}
+        onUpdateTaskStatus={agency.updateTaskStatus}
+        onUpdateTaskPriority={agency.updateTaskPriority}
+        onAddTaskComment={agency.addTaskComment}
+        onPublishUpdate={agency.publishProjectUpdate}
+        onToggleUpdatePublished={agency.toggleProjectUpdatePublished}
+      />
+    );
+  }
+
+  if (normalizedPath === '/app/tasks') {
+    return (
+      <AgencyTasksPage
+        projects={agency.projects}
+        teamMembers={agency.teamMembers}
+        openRequestsCount={agency.openRequestsCount}
+        onNavigate={navigateTo}
+        onUpdateTaskStatus={agency.updateTaskStatus}
+      />
+    );
+  }
+
+  if (normalizedPath === '/app/team') {
+    return (
+      <AgencyTeamPlaceholderPage
+        teamMembers={agency.teamMembers}
+        openRequestsCount={agency.openRequestsCount}
+        onNavigate={navigateTo}
+      />
+    );
+  }
+
+  if (normalizedPath === '/app/settings') {
+    return (
+      <AgencySettingsPlaceholderPage
+        openRequestsCount={agency.openRequestsCount}
+        onNavigate={navigateTo}
+      />
+    );
+  }
+
+  if (normalizedPath === '/portal') {
+    const clientProjects = selectClientPortalProjects(agency.projects);
+    return (
+      <ClientPortalListPage projects={clientProjects} onNavigate={navigateTo} />
+    );
+  }
+
+  if (normalizedPath.startsWith('/portal/projects/')) {
+    const rawId = normalizedPath.slice('/portal/projects/'.length);
+    let projectId = rawId;
+    try {
+      projectId = decodeURIComponent(rawId);
+    } catch {
+      projectId = rawId;
+    }
+    const clientProject = selectClientPortalProjectDetail(projectId, agency.projects);
+
+    return (
+      <ClientPortalProjectPage
+        project={clientProject}
+        onNavigate={navigateTo}
+        onAnswerClarification={agency.answerProjectClarification}
+        onAddComment={agency.addClientPortalComment}
+        onAddFiles={agency.addClientPortalFiles}
+        onRemoveFile={agency.removeClientPortalFile}
       />
     );
   }
