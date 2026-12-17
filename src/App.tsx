@@ -18,6 +18,7 @@ import { Footer } from './components/Footer';
 import { DemoModal } from './components/DemoModal';
 import { BriefWizardPage } from './components/brief/BriefWizardPage';
 import { RequestStatusPage } from './components/brief/RequestStatusPage';
+import { BriefAnalysisPage } from './components/analysis/BriefAnalysisPage';
 import { LoginPage } from './components/auth/LoginPage';
 import { SignupPage } from './components/auth/SignupPage';
 import { ForgotPasswordPage } from './components/auth/ForgotPasswordPage';
@@ -115,6 +116,31 @@ export default function App() {
       <RequestStatusPage
         reference={reference || 'DEMO-REQUEST'}
         record={submittedBriefs[reference]}
+        onNavigate={navigateTo}
+      />
+    );
+  }
+
+  if (
+    normalizedPath === '/app/brief-analysis' ||
+    normalizedPath.startsWith('/app/brief-analysis/')
+  ) {
+    const rawReference =
+      normalizedPath === '/app/brief-analysis'
+        ? ''
+        : normalizedPath.slice('/app/brief-analysis/'.length);
+    let reference = rawReference;
+    try {
+      reference = decodeURIComponent(rawReference);
+    } catch {
+      reference = rawReference;
+    }
+    const resolvedReference = reference.trim() || 'DEMO-BRF-FIT24';
+
+    return (
+      <BriefAnalysisPage
+        reference={resolvedReference}
+        sessionBrief={submittedBriefs[resolvedReference]}
         onNavigate={navigateTo}
       />
     );
