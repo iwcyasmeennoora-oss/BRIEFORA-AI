@@ -1,25 +1,48 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
   CheckCircle2,
+  Clock,
+  Eye,
+  History,
+  Loader2,
   MessageSquarePlus,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   X,
 } from 'lucide-react';
-import { SubmittedBriefRecord } from '../../types/briefWizard';
-import {
-  AnalysisReviewStatus,
-  BriefAnalysisData,
-} from '../../types/briefAnalysis';
+import { useAuth } from '../../context/AuthContext';
 import {
   SAMPLE_AI_ANALYSIS,
   SAMPLE_ORIGINAL_BRIEF,
   cloneBriefAnalysisData,
   createOverviewFromSubmittedBrief,
 } from '../../data/sampleBriefAnalysis';
+import {
+  appendAnalysisClarificationQuestion,
+  createOverviewFromPersistedRequest,
+  fetchRequestAndAnalyses,
+  fetchStaffClientRequestsList,
+  generateAiBriefAnalysis,
+  sanitizeAnalysisDataForDb,
+  saveEditedAiAnalysis,
+  type StaffRequestAnalysisSummary,
+  updateAiAnalysisStatus,
+} from '../../services/aiAnalyses';
+import {
+  AnalysisReviewStatus,
+  BriefAnalysisData,
+  PersistedAiAnalysis,
+} from '../../types/briefAnalysis';
+import { PersistedClientRequest, SubmittedBriefRecord } from '../../types/briefWizard';
+import { getProjectTypeLabel } from '../../utils/briefValidation';
+import { AgencyLayout } from '../agency/AgencyLayout';
+import { AnalysisSections } from './AnalysisSections';
 import { BriefAnalysisHeader } from './BriefAnalysisHeader';
 import { OriginalBriefOverview } from './OriginalBriefOverview';
-import { AnalysisSections } from './AnalysisSections';
 import {
   ActiveReviewModal,
   ApproveScopeModal,
@@ -33,28 +56,20 @@ interface BriefAnalysisPageProps {
   onNavigate: (path: string) => void;
 }
 
-function sanitizeAnalysisData(data: BriefAnalysisData): BriefAnalysisData {
-  const cleanList = (items: string[]) =>
-    items.map((item) => item.trim()).filter((item) => item.length > 0);
+function isDemoReference(ref: string): boolean {
+  const trimmed = ref.trim();
+  return /^DEMO-BRF-/i.test(trimmed) || trimmed.toLowerCase() === 'demo';
+}
 
-  return {
-    ...data,
-    briefSummary: data.briefSummary.trim(),
-    businessGoal: data.businessGoal.trim(),
-    targetUsers: cleanList(data.targetUsers),
-    requirements: cleanList(data.requirements),
-    clarificationQuestions: cleanList(data.clarificationQuestions),
-    assumptions: cleanList(data.assumptions),
-    risks: cleanList(data.risks),
-    dependencies: cleanList(data.dependencies),
-    phases: data.phases.map((phase) => ({
-      ...phase,
-      name: phase.name.trim(),
-      objective: phase.objective.trim(),
-      draftTasks: cleanList(phase.draftTasks),
-      dependencyNotes: phase.dependencyNotes.trim(),
-    })),
-  };
+function formatDateTime(iso: string): string {
+  try {
+    return new Date(iso).toLocaleString(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+  } catch {
+    return iso;
+  }
 }
 
 export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
@@ -62,238 +77,962 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
   sessionBrief,
   onNavigate,
 }) => {
-  const [committedAnalysis, setCommittedAnalysis] = useState<BriefAnalysisData>(() =>
+  const { activeAgency, agencyMemberships, user } = useAuth();
+
+  const trimmedReference = reference.trim();
+  const isSelectorView = trimmedReference.length === 0;
+  const isDemoMode = !isSelectorView && isDemoReference(trimmedReference);
+
+  // Selector view state (/app/brief-analysis)
+  const [selectorLoading, setSelectorLoading] = useState(false);
+  const [selectorError, setSelectorError] = useState<string | null>(null);
+  const [requestSummaries, setRequestSummaries] = useState<StaffRequestAnalysisSummary[]>([]);
+  const [selectorNonce, setSelectorNonce] = useState(0);
+
+  // Demo mode state
+  const [demoCommitted, setDemoCommitted] = useState<BriefAnalysisData>(() =>
     cloneBriefAnalysisData(SAMPLE_AI_ANALYSIS)
   );
-  const [draftAnalysis, setDraftAnalysis] = useState<BriefAnalysisData>(() =>
+  const [demoDraft, setDemoDraft] = useState<BriefAnalysisData>(() =>
     cloneBriefAnalysisData(SAMPLE_AI_ANALYSIS)
   );
+  const [demoApproved, setDemoApproved] = useState(false);
+
+  // Real database mode state
+  const [dbLoading, setDbLoading] = useState(false);
+  const [dbError, setDbError] = useState<string | null>(null);
+  const [dbNotFound, setDbNotFound] = useState(false);
+  const [persistedRequest, setPersistedRequest] = useState<PersistedClientRequest | null>(null);
+  const [attachmentNames, setAttachmentNames] = useState<string[]>([]);
+  const [analyses, setAnalyses] = useState<PersistedAiAnalysis[]>([]);
+  const [selectedAnalysisId, setSelectedAnalysisId] = useState<string | null>(null);
+  const [dbDraft, setDbDraft] = useState<BriefAnalysisData | null>(null);
+  const [dbReloadNonce, setDbReloadNonce] = useState(0);
+
+  // Shared UI action state
   const [isEditing, setIsEditing] = useState(false);
-  const [analysisStatus, setAnalysisStatus] = useState<AnalysisReviewStatus>(
-    'Draft Ready for Review'
-  );
   const [activeModal, setActiveModal] = useState<ActiveReviewModal>(null);
-  const [sessionNotice, setSessionNotice] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isSubmittingClarification, setIsSubmittingClarification] = useState(false);
+  const [modalError, setModalError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [noticeMessage, setNoticeMessage] = useState<string | null>(null);
+
+  // Load real request list on /app/brief-analysis
+  useEffect(() => {
+    if (!isSelectorView) return;
+    let cancelled = false;
+
+    const loadQueue = async () => {
+      setSelectorLoading(true);
+      setSelectorError(null);
+      const res = await fetchStaffClientRequestsList(activeAgency?.agency_id);
+      if (cancelled) return;
+      setSelectorLoading(false);
+      if (res.error) {
+        setSelectorError(res.error);
+        setRequestSummaries([]);
+        return;
+      }
+      setRequestSummaries(res.items);
+    };
+
+    void loadQueue();
+    return () => {
+      cancelled = true;
+    };
+  }, [isSelectorView, activeAgency?.agency_id, selectorNonce]);
+
+  // Load real request + ai_analyses on /app/brief-analysis/:reference
+  const loadDatabaseRecord = useCallback(async (refToLoad: string) => {
+    setDbLoading(true);
+    setDbError(null);
+    setDbNotFound(false);
+    setIsEditing(false);
+
+    const res = await fetchRequestAndAnalyses(refToLoad);
+    setDbLoading(false);
+
+    if (res.error) {
+      setDbError(res.error);
+      setPersistedRequest(null);
+      setAnalyses([]);
+      setSelectedAnalysisId(null);
+      setDbDraft(null);
+      return;
+    }
+
+    if (res.notFound || !res.request) {
+      setDbNotFound(true);
+      setPersistedRequest(null);
+      setAnalyses([]);
+      setSelectedAnalysisId(null);
+      setDbDraft(null);
+      return;
+    }
+
+    setPersistedRequest(res.request);
+    setAttachmentNames(res.attachmentFileNames);
+    setAnalyses(res.analyses);
+
+    const latest = res.analyses[0] ?? null;
+    setSelectedAnalysisId(latest?.id ?? null);
+    setDbDraft(latest ? cloneBriefAnalysisData(latest.data) : null);
+  }, []);
+
+  useEffect(() => {
+    if (isSelectorView || isDemoMode) return;
+    void loadDatabaseRecord(trimmedReference);
+  }, [isSelectorView, isDemoMode, trimmedReference, dbReloadNonce, loadDatabaseRecord]);
+
+  const selectedAnalysis = useMemo(() => {
+    if (isDemoMode || analyses.length === 0) return null;
+    return analyses.find((a) => a.id === selectedAnalysisId) ?? analyses[0];
+  }, [isDemoMode, analyses, selectedAnalysisId]);
+
+  const latestAnalysis = analyses[0] ?? null;
+
+  const isManagerForRequest = useMemo(() => {
+    if (!persistedRequest || !user) return false;
+    const membership = agencyMemberships.find(
+      (m) => m.agency_id === persistedRequest.agencyId && m.is_active
+    );
+    return membership?.role === 'agency_admin' || membership?.role === 'project_manager';
+  }, [persistedRequest, agencyMemberships, user]);
+
+  const isViewingLatestActiveVersion = Boolean(
+    selectedAnalysis &&
+      latestAnalysis &&
+      selectedAnalysis.id === latestAnalysis.id &&
+      selectedAnalysis.analysisStatus !== 'Superseded'
+  );
+
+  const canEditRealAnalysis = Boolean(
+    !isDemoMode &&
+      selectedAnalysis &&
+      isManagerForRequest &&
+      isViewingLatestActiveVersion &&
+      selectedAnalysis.analysisStatus !== 'Approved'
+  );
 
   const originalBrief = useMemo(() => {
-    if (sessionBrief) {
-      return createOverviewFromSubmittedBrief(sessionBrief);
+    if (isDemoMode) {
+      if (sessionBrief) {
+        return createOverviewFromSubmittedBrief(sessionBrief);
+      }
+      return SAMPLE_ORIGINAL_BRIEF;
+    }
+    if (persistedRequest) {
+      return createOverviewFromPersistedRequest(persistedRequest, attachmentNames);
     }
     return SAMPLE_ORIGINAL_BRIEF;
-  }, [sessionBrief]);
+  }, [isDemoMode, sessionBrief, persistedRequest, attachmentNames]);
+
+  const activeCommittedData = isDemoMode ? demoCommitted : selectedAnalysis?.data ?? null;
+  const displayedAnalysis = useMemo(() => {
+    if (isDemoMode) {
+      return isEditing ? demoDraft : demoCommitted;
+    }
+    if (isEditing && dbDraft) {
+      return dbDraft;
+    }
+    return selectedAnalysis?.data ?? null;
+  }, [isDemoMode, isEditing, demoDraft, demoCommitted, dbDraft, selectedAnalysis]);
 
   const hasUnsavedChanges = useMemo(() => {
-    if (!isEditing) return false;
-    return JSON.stringify(draftAnalysis) !== JSON.stringify(committedAnalysis);
-  }, [isEditing, draftAnalysis, committedAnalysis]);
+    if (!isEditing || !activeCommittedData || !displayedAnalysis) return false;
+    return JSON.stringify(displayedAnalysis) !== JSON.stringify(activeCommittedData);
+  }, [isEditing, activeCommittedData, displayedAnalysis]);
 
-  const displayedAnalysis = isEditing ? draftAnalysis : committedAnalysis;
-
-  const handleStartEdit = () => {
-    setDraftAnalysis(cloneBriefAnalysisData(committedAnalysis));
-    setIsEditing(true);
-    setSessionNotice(null);
+  // Select a version from Version History
+  const handleSelectVersion = (analysis: PersistedAiAnalysis) => {
+    setIsEditing(false);
+    setActionError(null);
+    setSelectedAnalysisId(analysis.id);
+    setDbDraft(cloneBriefAnalysisData(analysis.data));
   };
 
-  const handleSaveChanges = () => {
-    const cleaned = sanitizeAnalysisData(draftAnalysis);
-    setCommittedAnalysis(cleaned);
-    setDraftAnalysis(cloneBriefAnalysisData(cleaned));
-    setIsEditing(false);
-    setSessionNotice(
-      'Edits updated in this browser session only. Changes are not saved to a database.'
-    );
+  // Edit handlers
+  const handleStartEdit = () => {
+    if (isDemoMode) {
+      setDemoDraft(cloneBriefAnalysisData(demoCommitted));
+      setIsEditing(true);
+      setNoticeMessage(null);
+      setActionError(null);
+      return;
+    }
+    if (!selectedAnalysis || !canEditRealAnalysis) return;
+    setDbDraft(cloneBriefAnalysisData(selectedAnalysis.data));
+    setIsEditing(true);
+    setNoticeMessage(null);
+    setActionError(null);
   };
 
   const handleCancelEdit = () => {
-    setDraftAnalysis(cloneBriefAnalysisData(committedAnalysis));
+    if (isDemoMode) {
+      setDemoDraft(cloneBriefAnalysisData(demoCommitted));
+      setIsEditing(false);
+      setNoticeMessage('Pending edits were discarded.');
+      return;
+    }
+    if (selectedAnalysis) {
+      setDbDraft(cloneBriefAnalysisData(selectedAnalysis.data));
+    }
     setIsEditing(false);
-    setSessionNotice('Pending edits were discarded.');
+    setActionError(null);
+    setNoticeMessage('Pending edits were discarded.');
   };
 
-  const handleSubmitClarification = (question: string) => {
-    setCommittedAnalysis((prev) => ({
-      ...prev,
-      clarificationQuestions: [...prev.clarificationQuestions, question],
-    }));
-    setDraftAnalysis((prev) => ({
-      ...prev,
-      clarificationQuestions: [...prev.clarificationQuestions, question],
-    }));
-    setActiveModal(null);
-    setSessionNotice(
-      'Clarification question added to the current session list (demo preview — no external message sent).'
+  const handleSaveChanges = async () => {
+    if (isDemoMode) {
+      const cleaned = sanitizeAnalysisDataForDb(demoDraft);
+      setDemoCommitted(cleaned);
+      setDemoDraft(cloneBriefAnalysisData(cleaned));
+      setIsEditing(false);
+      setNoticeMessage(
+        'Edits updated in this browser session only (Demo Mode — not saved to a database).'
+      );
+      return;
+    }
+
+    if (!selectedAnalysis || !dbDraft || isSaving) return;
+
+    setIsSaving(true);
+    setActionError(null);
+    setNoticeMessage(null);
+
+    const res = await saveEditedAiAnalysis({
+      analysisId: selectedAnalysis.id,
+      data: dbDraft,
+    });
+
+    setIsSaving(false);
+
+    if (res.error || !res.analysis) {
+      setActionError(res.error ?? 'Failed to save your edits.');
+      return;
+    }
+
+    const updatedRecord = res.analysis;
+    setAnalyses((prev) =>
+      prev.map((item) => (item.id === updatedRecord.id ? updatedRecord : item))
     );
+    setDbDraft(cloneBriefAnalysisData(updatedRecord.data));
+    setIsEditing(false);
+    setNoticeMessage(
+      `Saved manual edits to database (Version v${updatedRecord.version}).`
+    );
+  };
+
+  // Generate first or regenerated Gemini AI analysis
+  const handleGenerateAnalysis = async () => {
+    if (!persistedRequest || isGenerating) return;
+
+    setIsGenerating(true);
+    setModalError(null);
+    setActionError(null);
+    setNoticeMessage(null);
+
+    const res = await generateAiBriefAnalysis(persistedRequest.id);
+
+    setIsGenerating(false);
+
+    if (res.error || !res.analysis) {
+      const msg = res.error ?? 'Failed to generate AI analysis.';
+      if (activeModal === 'regenerate') {
+        setModalError(msg);
+      } else {
+        setActionError(msg);
+      }
+      return;
+    }
+
+    // Reload from Supabase to get accurate Superseded status on prior versions + latest request status
+    await loadDatabaseRecord(persistedRequest.id);
+    setActiveModal(null);
+    setModalError(null);
+    setNoticeMessage(
+      res.warning
+        ? `Generated AI analysis v${res.analysis.version}. Note: ${res.warning}`
+        : `Generated AI brief analysis v${res.analysis.version} and saved it to Supabase.`
+    );
+  };
+
+  const handleSubmitClarification = async (question: string) => {
+    if (isDemoMode) {
+      setDemoCommitted((prev) => ({
+        ...prev,
+        clarificationQuestions: [...prev.clarificationQuestions, question],
+      }));
+      setDemoDraft((prev) => ({
+        ...prev,
+        clarificationQuestions: [...prev.clarificationQuestions, question],
+      }));
+      setActiveModal(null);
+      setNoticeMessage(
+        'Clarification question added to the current session list (demo preview — no external message sent).'
+      );
+      return;
+    }
+
+    if (!selectedAnalysis || isSubmittingClarification) return;
+    setIsSubmittingClarification(true);
+    setModalError(null);
+
+    const res = await appendAnalysisClarificationQuestion({
+      analysisId: selectedAnalysis.id,
+      existingQuestions: selectedAnalysis.data.clarificationQuestions,
+      newQuestion: question,
+    });
+
+    setIsSubmittingClarification(false);
+
+    if (res.error || !res.analysis) {
+      setModalError(res.error ?? 'Unable to save clarification question.');
+      return;
+    }
+
+    const updated = res.analysis;
+    setAnalyses((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+    if (isEditing && dbDraft) {
+      setDbDraft({
+        ...dbDraft,
+        clarificationQuestions: [...updated.data.clarificationQuestions],
+      });
+    } else {
+      setDbDraft(cloneBriefAnalysisData(updated.data));
+    }
+    setActiveModal(null);
+    setNoticeMessage(
+      `Clarification question saved to analysis v${updated.version} in Supabase.`
+    );
+  };
+
+  const handleToggleReviewStatus = async () => {
+    if (isDemoMode || !selectedAnalysis || isSaving) return;
+    const nextStatus: 'Draft Ready for Review' | 'In Review' =
+      selectedAnalysis.analysisStatus === 'In Review'
+        ? 'Draft Ready for Review'
+        : 'In Review';
+
+    setIsSaving(true);
+    setActionError(null);
+    setNoticeMessage(null);
+
+    const res = await updateAiAnalysisStatus(selectedAnalysis.id, nextStatus);
+    setIsSaving(false);
+
+    if (res.error || !res.analysis) {
+      setActionError(res.error ?? 'Unable to update analysis status.');
+      return;
+    }
+
+    const updated = res.analysis;
+    setAnalyses((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+    setNoticeMessage(`Analysis v${updated.version} status updated to "${updated.analysisStatus}".`);
   };
 
   const handleConfirmResetDemo = () => {
     const resetData = cloneBriefAnalysisData(SAMPLE_AI_ANALYSIS);
-    setCommittedAnalysis(resetData);
-    setDraftAnalysis(cloneBriefAnalysisData(resetData));
+    setDemoCommitted(resetData);
+    setDemoDraft(cloneBriefAnalysisData(resetData));
     setIsEditing(false);
-    setAnalysisStatus('Draft Ready for Review');
+    setDemoApproved(false);
     setActiveModal(null);
-    setSessionNotice(
+    setNoticeMessage(
       'Sample analysis preview reset for this session. No live AI request was made.'
     );
   };
 
-  const handleConfirmApprove = () => {
+  const handleConfirmDemoApprove = () => {
     if (isEditing) {
-      const cleaned = sanitizeAnalysisData(draftAnalysis);
-      setCommittedAnalysis(cleaned);
-      setDraftAnalysis(cloneBriefAnalysisData(cleaned));
+      const cleaned = sanitizeAnalysisDataForDb(demoDraft);
+      setDemoCommitted(cleaned);
+      setDemoDraft(cloneBriefAnalysisData(cleaned));
       setIsEditing(false);
     }
-    setAnalysisStatus('Demo approval completed');
+    setDemoApproved(true);
     setActiveModal(null);
-    setSessionNotice(
+    setNoticeMessage(
       'Demo approval completed for this session only. This approval has not been permanently recorded.'
     );
   };
 
   const handleBack = () => {
-    if (sessionBrief) {
-      onNavigate(`/request/${encodeURIComponent(reference)}`);
+    if (isDemoMode) {
+      if (sessionBrief) {
+        onNavigate(`/request/${encodeURIComponent(trimmedReference)}`);
+        return;
+      }
+      onNavigate('/app/brief-analysis');
       return;
     }
-    onNavigate('/');
+    onNavigate('/app/brief-analysis');
   };
 
-  const isApproved = analysisStatus === 'Demo approval completed';
+  // --------------------------------------------------------------------------
+  // 1. Selector View (/app/brief-analysis) — Choose a real client request
+  // --------------------------------------------------------------------------
+  if (isSelectorView) {
+    return (
+      <AgencyLayout
+        activeSection="analysis"
+        eyebrow="Gemini AI Scoping · Live Database"
+        title="AI Brief Analysis"
+        subtitle="Select a submitted client request to inspect, generate, or refine its AI-structured project scope."
+        onNavigate={onNavigate}
+        headerActions={
+          <button
+            type="button"
+            onClick={() => onNavigate('/app/brief-analysis/DEMO-BRF-FIT24')}
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/14 bg-[#0B1122] px-4 text-xs font-medium text-[#D6DFEE] transition-colors hover:border-[#D4AF6A]/45 hover:text-[#F8F3EA] cursor-pointer"
+          >
+            <Eye className="h-3.5 w-3.5 text-[#D4AF6A]" aria-hidden="true" />
+            <span>Open Sample Demo</span>
+          </button>
+        }
+      >
+        <div className="space-y-6">
+          <div className="flex flex-col gap-3 rounded-2xl border border-[#D4AF6A]/25 bg-[#0F172D]/70 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
+              <div className="text-xs leading-relaxed text-[#C6D1E4]">
+                <p className="font-medium text-[#F8F3EA]">
+                  Server-side Gemini AI scoping connected to Supabase
+                </p>
+                <p className="mt-0.5 text-[#9AA6BC]">
+                  Every generated draft, manual edit, and version history entry is persisted to{' '}
+                  <span className="font-mono text-[#EADBC2]">public.ai_analyses</span> under your
+                  agency&apos;s row-level security policies.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSelectorNonce((n) => n + 1)}
+              className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-white/12 px-3 text-xs font-medium text-[#D6DFEE] hover:border-[#D4AF6A]/45 cursor-pointer"
+            >
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Refresh</span>
+            </button>
+          </div>
+
+          {selectorLoading ? (
+            <div className="rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122] p-10 text-center">
+              <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#D4AF6A]" aria-hidden="true" />
+              <p className="mt-4 text-sm font-medium text-[#EADBC2]">
+                Loading saved client requests…
+              </p>
+            </div>
+          ) : selectorError ? (
+            <div className="rounded-2xl border border-rose-400/35 bg-[#0B1122] p-6">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-300" aria-hidden="true" />
+                <div>
+                  <h2 className="font-display text-base font-medium text-[#F8F3EA]">
+                    Unable to load client requests
+                  </h2>
+                  <p className="mt-1 text-xs text-rose-200">{selectorError}</p>
+                  <button
+                    type="button"
+                    onClick={() => setSelectorNonce((n) => n + 1)}
+                    className="mt-4 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#D4AF6A] px-4 text-xs font-semibold text-[#070B16] cursor-pointer"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Retry</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : requestSummaries.length === 0 ? (
+            <div className="rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122] p-8 text-center sm:p-12">
+              <Sparkles className="mx-auto h-8 w-8 text-[#D4AF6A]" aria-hidden="true" />
+              <h2 className="font-display mt-4 text-lg font-medium text-[#F8F3EA]">
+                No saved client requests yet
+              </h2>
+              <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#9AA6BC]">
+                Submit a client brief through the Start Project intake wizard first, or explore the
+                static sample walkthrough in Demo Mode.
+              </p>
+              <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/start-project')}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#D4AF6A] px-5 text-xs font-semibold text-[#070B16] hover:bg-[#DFC79F] cursor-pointer"
+                >
+                  <span>Start a Client Brief</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/app/brief-analysis/DEMO-BRF-FIT24')}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/14 px-5 text-xs font-medium text-[#D6DFEE] hover:border-[#D4AF6A]/45 cursor-pointer"
+                >
+                  <span>Open Sample Demo</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <section
+              aria-label="Saved client requests available for AI analysis"
+              className="overflow-hidden rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122]"
+            >
+              <div className="divide-y divide-white/[0.07]">
+                {requestSummaries.map(({ request, latestAnalysisVersion, latestAnalysisStatus }) => (
+                  <div
+                    key={request.id}
+                    className="flex flex-col gap-4 p-5 transition-colors hover:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="font-mono text-xs font-medium text-[#D4AF6A]">
+                          {request.referenceCode}
+                        </span>
+                        <span className="text-xs text-[#7F8CA6]">
+                          · {getProjectTypeLabel(request.projectType)}
+                        </span>
+                        <span className="rounded-md border border-white/10 bg-[#070B16]/70 px-2 py-0.5 text-[11px] text-[#C6D1E4]">
+                          Request: {request.status}
+                        </span>
+                      </div>
+                      <p className="truncate text-sm font-medium text-[#F8F3EA]">
+                        {request.businessName}
+                      </p>
+                      <p className="truncate text-xs text-[#94A3BD]">{request.whatToBuild}</p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 shrink-0">
+                      {latestAnalysisVersion ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-md border border-[#D4AF6A]/35 bg-[#D4AF6A]/10 px-2.5 py-1 text-xs text-[#EADBC2]">
+                          <span>
+                            v{latestAnalysisVersion} · {latestAnalysisStatus}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#070B16]/65 px-2.5 py-1 text-xs text-[#94A3BD]">
+                          <Clock className="h-3 w-3" aria-hidden="true" />
+                          <span>No AI analysis yet</span>
+                        </span>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onNavigate(`/app/brief-analysis/${encodeURIComponent(request.id)}`)
+                        }
+                        className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#D4AF6A] px-4 text-xs font-semibold text-[#070B16] transition-colors hover:bg-[#DFC79F] cursor-pointer"
+                      >
+                        <span>{latestAnalysisVersion ? 'Open Analysis' : 'Analyze Brief'}</span>
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </AgencyLayout>
+    );
+  }
+
+  // --------------------------------------------------------------------------
+  // 2. Real Database Loading / Error / Not Found States
+  // --------------------------------------------------------------------------
+  if (!isDemoMode && dbLoading) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#070B16] px-4 text-[#F4EFE6]">
+        <Loader2 className="h-7 w-7 animate-spin text-[#D4AF6A]" aria-hidden="true" />
+        <p className="mt-4 font-display text-sm font-medium text-[#EADBC2]">
+          Loading client brief and AI analysis history…
+        </p>
+      </div>
+    );
+  }
+
+  if (!isDemoMode && (dbError || dbNotFound || !persistedRequest)) {
+    return (
+      <div className="min-h-screen bg-[#070B16] px-4 py-14 text-[#F4EFE6]">
+        <div className="mx-auto max-w-2xl rounded-2xl border border-[#E8D5B5]/18 bg-[#0B1122] p-8">
+          <div className="flex items-start gap-4">
+            <AlertCircle
+              className={`mt-0.5 h-6 w-6 shrink-0 ${
+                dbError ? 'text-rose-300' : 'text-[#D4AF6A]'
+              }`}
+              aria-hidden="true"
+            />
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4AF6A]">
+                {dbError ? 'Unable to Load Brief Analysis' : 'Client Request Unavailable'}
+              </p>
+              <h1 className="font-editorial mt-1.5 text-2xl font-normal text-[#F8F3EA]">
+                {dbError ? 'Database request failed' : 'Request not found or access restricted'}
+              </h1>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#A8B4CA]">
+                {dbError ??
+                  `No client request matching "${trimmedReference}" is accessible to your agency account.`}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-6">
+            <button
+              type="button"
+              onClick={() => onNavigate('/app/brief-analysis')}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/14 px-4 text-xs font-medium text-[#D6DFEE] hover:border-[#D4AF6A]/45 cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Back to All Requests</span>
+            </button>
+
+            {dbError && (
+              <button
+                type="button"
+                onClick={() => setDbReloadNonce((n) => n + 1)}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#D4AF6A] px-5 text-xs font-semibold text-[#070B16] hover:bg-[#DFC79F] cursor-pointer"
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Retry</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const displayReference = isDemoMode
+    ? trimmedReference
+    : persistedRequest?.referenceCode ?? trimmedReference;
+
+  const headerStatus: AnalysisReviewStatus | 'Not Generated' = isDemoMode
+    ? demoApproved
+      ? 'Approved'
+      : 'Draft Ready for Review'
+    : selectedAnalysis?.analysisStatus ?? 'Not Generated';
 
   return (
     <div className="relative min-h-screen bg-[#070B16] text-[#F4EFE6]">
-      {/* Subtle ambient champagne radiance */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 h-[440px] w-[860px] rounded-full bg-[#D4AF6A]/[0.045] blur-[150px]"
       />
 
       <BriefAnalysisHeader
-        reference={reference}
+        reference={displayReference}
         projectTypeLabel={originalBrief.projectTypeLabel}
-        analysisStatus={analysisStatus}
+        analysisStatus={headerStatus}
         sourceVersion={originalBrief.sourceVersion}
         isEditing={isEditing}
         hasUnsavedChanges={hasUnsavedChanges}
+        isDemoMode={isDemoMode}
+        isDemoApproved={isDemoMode && demoApproved}
+        analysisVersion={selectedAnalysis?.version ?? null}
+        hasAnalysis={Boolean(displayedAnalysis)}
+        canEdit={isDemoMode || canEditRealAnalysis}
+        isSaving={isSaving}
         onStartEdit={handleStartEdit}
-        onSaveChanges={handleSaveChanges}
+        onSaveChanges={() => {
+          void handleSaveChanges();
+        }}
         onCancelEdit={handleCancelEdit}
         onBack={handleBack}
         onNavigate={onNavigate}
       />
 
       <main className="relative z-10 mx-auto w-full max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        {/* Session Feedback Banner */}
-        {sessionNotice && (
+        {/* Error Banner */}
+        {actionError && (
           <div
-            role="status"
-            className={`flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-xs leading-relaxed ${
-              isApproved
-                ? 'border-emerald-400/35 bg-emerald-500/[0.08] text-emerald-100'
-                : 'border-[#D4AF6A]/35 bg-[#0F172D] text-[#EADBC2]'
-            }`}
+            role="alert"
+            className="flex items-center justify-between gap-4 rounded-xl border border-rose-400/40 bg-rose-500/[0.08] px-4 py-3 text-xs leading-relaxed text-rose-200"
           >
             <div className="flex items-center gap-2.5">
-              <CheckCircle2
-                className={`h-4 w-4 shrink-0 ${
-                  isApproved ? 'text-emerald-300' : 'text-[#D4AF6A]'
-                }`}
-                aria-hidden="true"
-              />
-              <span>{sessionNotice}</span>
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
+              <span>{actionError}</span>
             </div>
-
             <button
               type="button"
-              onClick={() => setSessionNotice(null)}
-              aria-label="Dismiss notification"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-current/70 transition-colors hover:bg-white/[0.06] hover:text-current"
+              onClick={() => setActionError(null)}
+              aria-label="Dismiss error"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-current/70 hover:bg-white/[0.06] cursor-pointer"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         )}
 
-        {/* Compact Original Client Brief Overview */}
+        {/* Success / Status Notice Banner */}
+        {noticeMessage && (
+          <div
+            role="status"
+            className={`flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-xs leading-relaxed ${
+              (isDemoMode && demoApproved) || (!isDemoMode && selectedAnalysis)
+                ? 'border-emerald-400/35 bg-emerald-500/[0.08] text-emerald-100'
+                : 'border-[#D4AF6A]/35 bg-[#0F172D] text-[#EADBC2]'
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
+              <span>{noticeMessage}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setNoticeMessage(null)}
+              aria-label="Dismiss notification"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-current/70 transition-colors hover:bg-white/[0.06] hover:text-current cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        {/* Version History Bar (Real Mode when >= 1 version exists) */}
+        {!isDemoMode && analyses.length > 0 && selectedAnalysis && (
+          <section
+            aria-label="AI analysis version history"
+            className="rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122] p-5"
+          >
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2.5">
+                <History className="h-4 w-4 text-[#D4AF6A]" aria-hidden="true" />
+                <div>
+                  <h2 className="font-display text-sm font-medium text-[#F8F3EA]">
+                    Analysis Version History ({analyses.length})
+                  </h2>
+                  <p className="text-xs text-[#8E9BB3]">
+                    Last updated {formatDateTime(selectedAnalysis.updatedAt)} ·{' '}
+                    {selectedAnalysis.isAiGenerated ? 'AI Generated' : 'Manual Draft'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {analyses.map((item) => {
+                  const active = item.id === selectedAnalysis.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSelectVersion(item)}
+                      className={`inline-flex min-h-[36px] items-center gap-2 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'border-[#D4AF6A] bg-[#D4AF6A]/15 text-[#F8F3EA]'
+                          : 'border-white/10 bg-[#070B16]/70 text-[#A8B4CA] hover:border-white/25 hover:text-[#F8F3EA]'
+                      }`}
+                    >
+                      <span className="font-mono">v{item.version}</span>
+                      <span className="text-[11px] opacity-85">· {item.analysisStatus}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {!isViewingLatestActiveVersion && latestAnalysis && (
+              <div className="mt-4 flex flex-col gap-2 rounded-xl border border-amber-400/25 bg-amber-500/[0.06] px-4 py-3 text-xs text-amber-100 sm:flex-row sm:items-center sm:justify-between">
+                <span>
+                  Viewing historical version v{selectedAnalysis.version} ({selectedAnalysis.analysisStatus}
+                  ). Editing is disabled on historical versions.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleSelectVersion(latestAnalysis)}
+                  className="font-semibold text-[#D4AF6A] underline underline-offset-4 hover:text-[#EADBC2] cursor-pointer"
+                >
+                  Jump to latest (v{latestAnalysis.version})
+                </button>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Original Client Brief Overview */}
         <OriginalBriefOverview
           brief={originalBrief}
-          isFromSessionSubmission={Boolean(sessionBrief)}
+          isFromSessionSubmission={Boolean(isDemoMode && sessionBrief)}
+          isDatabaseRecord={!isDemoMode}
         />
 
-        {/* Structured & Editable AI Analysis Summary (Sections A–J) */}
-        <AnalysisSections
-          analysis={displayedAnalysis}
-          isEditing={isEditing}
-          onChange={setDraftAnalysis}
-        />
+        {/* Empty State (Real Mode before first AI generation) */}
+        {!isDemoMode && !displayedAnalysis ? (
+          <section className="rounded-2xl border border-[#E8D5B5]/18 bg-[#0B1122] p-8 text-center sm:p-12">
+            <Sparkles className="mx-auto h-8 w-8 text-[#D4AF6A]" aria-hidden="true" />
+            <h2 className="font-display mt-4 text-xl font-medium text-[#F8F3EA]">
+              No AI brief analysis generated yet
+            </h2>
+            <p className="mx-auto mt-2 max-w-lg text-xs leading-relaxed text-[#A8B4CA]">
+              {isManagerForRequest
+                ? 'Run server-side Gemini AI analysis to extract requirements, clarification questions, assumptions, risks, complexity, and suggested delivery phases directly from this client brief.'
+                : 'Your role has read-only access to AI brief analyses. An Agency Admin or Project Manager must generate the initial scope draft.'}
+            </p>
 
-        {/* Review Actions Bar */}
-        <section
-          aria-labelledby="review-actions-heading"
-          className="rounded-2xl border border-[#E8D5B5]/20 bg-[#0B1122] p-6 sm:p-8"
-        >
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4AF6A]">
-                Reviewer Decision (Demo)
-              </p>
-              <h2
-                id="review-actions-heading"
-                className="font-display mt-1.5 text-lg font-medium text-[#F8F3EA]"
-              >
-                {isApproved ? 'Demo approval completed' : 'Review Actions'}
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-[#A8B4CA]">
-                {isApproved
-                  ? 'This scope draft is marked as approved in your current browser session only.'
-                  : 'Request follow-up clarification, view the regeneration notice, or complete a demo scope approval.'}
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            {isManagerForRequest && (
               <button
                 type="button"
-                onClick={() => setActiveModal('clarification')}
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-white/14 bg-[#070B16]/70 px-4 text-xs font-medium text-[#F8F3EA] transition-colors hover:border-[#D4AF6A]/45 hover:bg-[#0F172D] focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+                disabled={isGenerating}
+                onClick={() => {
+                  void handleGenerateAnalysis();
+                }}
+                className="mt-6 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#D4AF6A] px-6 text-xs font-semibold text-[#070B16] transition-colors hover:bg-[#DFC79F] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
               >
-                <MessageSquarePlus className="h-4 w-4 text-[#D4AF6A]" aria-hidden="true" />
-                <span>Request Clarification</span>
+                {isGenerating ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span>{isGenerating ? 'Generating AI Analysis…' : 'Generate AI Analysis'}</span>
               </button>
+            )}
+          </section>
+        ) : (
+          displayedAnalysis && (
+            <>
+              {/* Structured & Editable AI Analysis Summary (Sections A–J) */}
+              <AnalysisSections
+                analysis={displayedAnalysis}
+                isEditing={isEditing}
+                isDatabaseRecord={!isDemoMode}
+                onChange={(updated) => {
+                  if (isDemoMode) {
+                    setDemoDraft(updated);
+                  } else {
+                    setDbDraft(updated);
+                  }
+                }}
+              />
 
-              <button
-                type="button"
-                onClick={() => setActiveModal('regenerate')}
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-white/14 bg-[#070B16]/70 px-4 text-xs font-medium text-[#D6DFEE] transition-colors hover:border-white/30 hover:text-[#F8F3EA] focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+              {/* Review Actions Bar */}
+              <section
+                aria-labelledby="review-actions-heading"
+                className="rounded-2xl border border-[#E8D5B5]/20 bg-[#0B1122] p-6 sm:p-8"
               >
-                <RefreshCw className="h-4 w-4 text-[#94A3BD]" aria-hidden="true" />
-                <span>Regenerate Analysis</span>
-              </button>
+                <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                  <div>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4AF6A]">
+                      {isDemoMode ? 'Reviewer Decision (Demo)' : 'Analysis Review & Versioning'}
+                    </p>
+                    <h2
+                      id="review-actions-heading"
+                      className="font-display mt-1.5 text-lg font-medium text-[#F8F3EA]"
+                    >
+                      {isDemoMode
+                        ? demoApproved
+                          ? 'Demo approval completed'
+                          : 'Review Actions'
+                        : 'Analysis Actions'}
+                    </h2>
+                    <p className="mt-1 text-xs leading-relaxed text-[#A8B4CA]">
+                      {isDemoMode
+                        ? demoApproved
+                          ? 'This scope draft is marked as approved in your current browser session only.'
+                          : 'Request follow-up clarification, view the regeneration notice, or complete a demo scope approval.'
+                        : !isManagerForRequest
+                          ? 'Viewing saved AI analysis under staff permissions. Only Agency Admins and Project Managers can edit or regenerate.'
+                          : 'Add clarification questions, toggle review readiness, or generate a new Gemini AI version. Formal scope approval and project conversion are handled in the next phase.'}
+                    </p>
+                  </div>
 
-              <button
-                type="button"
-                disabled={isApproved}
-                onClick={() => setActiveModal('approve')}
-                className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl px-5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF6A] ${
-                  isApproved
-                    ? 'cursor-default border border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
-                    : 'bg-[#D4AF6A] text-[#070B16] hover:bg-[#DFC79F]'
-                }`}
-              >
-                <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                <span>{isApproved ? 'Demo approval completed' : 'Approve Scope'}</span>
-              </button>
-            </div>
-          </div>
-        </section>
+                  {isDemoMode ? (
+                    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                      <button
+                        type="button"
+                        onClick={() => setActiveModal('clarification')}
+                        className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-white/14 bg-[#070B16]/70 px-4 text-xs font-medium text-[#F8F3EA] transition-colors hover:border-[#D4AF6A]/45 hover:bg-[#0F172D] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] cursor-pointer"
+                      >
+                        <MessageSquarePlus className="h-4 w-4 text-[#D4AF6A]" aria-hidden="true" />
+                        <span>Request Clarification</span>
+                      </button>
 
-        {/* Quiet Non-Persistence Footer */}
+                      <button
+                        type="button"
+                        onClick={() => setActiveModal('regenerate')}
+                        className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-white/14 bg-[#070B16]/70 px-4 text-xs font-medium text-[#D6DFEE] transition-colors hover:border-white/30 hover:text-[#F8F3EA] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] cursor-pointer"
+                      >
+                        <RefreshCw className="h-4 w-4 text-[#94A3BD]" aria-hidden="true" />
+                        <span>Regenerate Analysis</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={demoApproved}
+                        onClick={() => setActiveModal('approve')}
+                        className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl px-5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF6A] ${
+                          demoApproved
+                            ? 'cursor-default border border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
+                            : 'bg-[#D4AF6A] text-[#070B16] hover:bg-[#DFC79F] cursor-pointer'
+                        }`}
+                      >
+                        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                        <span>{demoApproved ? 'Demo approval completed' : 'Approve Scope'}</span>
+                      </button>
+                    </div>
+                  ) : (
+                    isManagerForRequest && (
+                      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                        <button
+                          type="button"
+                          disabled={!isViewingLatestActiveVersion || isSaving}
+                          onClick={() => {
+                            setModalError(null);
+                            setActiveModal('clarification');
+                          }}
+                          className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-white/14 bg-[#070B16]/70 px-4 text-xs font-medium text-[#F8F3EA] transition-colors hover:border-[#D4AF6A]/45 hover:bg-[#0F172D] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                        >
+                          <MessageSquarePlus className="h-4 w-4 text-[#D4AF6A]" aria-hidden="true" />
+                          <span>Request Clarification</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={!isViewingLatestActiveVersion || isSaving || selectedAnalysis?.analysisStatus === 'Approved'}
+                          onClick={() => {
+                            void handleToggleReviewStatus();
+                          }}
+                          className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-white/14 bg-[#070B16]/70 px-4 text-xs font-medium text-[#EADBC2] transition-colors hover:border-[#D4AF6A]/45 hover:bg-[#0F172D] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                        >
+                          <CheckCircle2 className="h-4 w-4 text-[#D4AF6A]" aria-hidden="true" />
+                          <span>
+                            {selectedAnalysis?.analysisStatus === 'In Review'
+                              ? 'Return to Draft'
+                              : 'Mark In Review'}
+                          </span>
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={isGenerating || isSaving}
+                          onClick={() => {
+                            setModalError(null);
+                            setActiveModal('regenerate');
+                          }}
+                          className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#D4AF6A] px-5 text-xs font-semibold text-[#070B16] transition-colors hover:bg-[#DFC79F] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                        >
+                          <RefreshCw
+                            className={`h-4 w-4 ${isGenerating ? 'animate-spin' : ''}`}
+                            aria-hidden="true"
+                          />
+                          <span>Regenerate Analysis</span>
+                        </button>
+                      </div>
+                    )
+                  )}
+                </div>
+              </section>
+            </>
+          )
+        )}
+
+        {/* Footer */}
         <footer className="flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] pt-6 pb-8 text-xs text-[#7F8CA6] sm:flex-row">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
             <span>
-              Demo preview · Edits and scope approvals exist in session state only and are not saved to a database.
+              {isDemoMode
+                ? 'Demo preview · Edits and scope approvals exist in session state only and are not saved to a database.'
+                : 'Live workspace · Analyses are protected by PostgreSQL row-level security and never exposed to clients.'}
             </span>
           </div>
 
@@ -313,23 +1052,44 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
       {/* Modals */}
       <ClarificationModal
         isOpen={activeModal === 'clarification'}
-        onClose={() => setActiveModal(null)}
+        onClose={() => {
+          setModalError(null);
+          setActiveModal(null);
+        }}
         onSubmitQuestion={handleSubmitClarification}
+        isPersistedMode={!isDemoMode}
+        isSubmitting={isSubmittingClarification}
+        errorMessage={modalError}
       />
 
       <RegenerateModal
         isOpen={activeModal === 'regenerate'}
-        onClose={() => setActiveModal(null)}
-        onConfirmResetDemo={handleConfirmResetDemo}
+        onClose={() => {
+          setModalError(null);
+          setActiveModal(null);
+        }}
+        onConfirmResetDemo={() => {
+          if (isDemoMode) {
+            handleConfirmResetDemo();
+          } else {
+            void handleGenerateAnalysis();
+          }
+        }}
+        isPersistedMode={!isDemoMode}
+        isGenerating={isGenerating}
+        currentVersion={latestAnalysis?.version ?? selectedAnalysis?.version ?? null}
+        errorMessage={modalError}
       />
 
-      <ApproveScopeModal
-        isOpen={activeModal === 'approve'}
-        reference={reference}
-        hasUnsavedChanges={hasUnsavedChanges}
-        onClose={() => setActiveModal(null)}
-        onConfirmApprove={handleConfirmApprove}
-      />
+      {isDemoMode && (
+        <ApproveScopeModal
+          isOpen={activeModal === 'approve'}
+          reference={displayReference}
+          hasUnsavedChanges={hasUnsavedChanges}
+          onClose={() => setActiveModal(null)}
+          onConfirmApprove={handleConfirmDemoApprove}
+        />
+      )}
     </div>
   );
 };

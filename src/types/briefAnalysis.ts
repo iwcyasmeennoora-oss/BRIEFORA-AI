@@ -1,6 +1,10 @@
 export type AnalysisComplexity = 'Low' | 'Medium' | 'High';
 
-export type AnalysisReviewStatus = 'Draft Ready for Review' | 'Demo approval completed';
+export type AnalysisReviewStatus =
+  | 'Draft Ready for Review'
+  | 'In Review'
+  | 'Approved'
+  | 'Superseded';
 
 export interface AnalysisPhase {
   id: string;
@@ -22,6 +26,20 @@ export interface BriefAnalysisData {
   dependencies: string[];
   complexity: AnalysisComplexity;
   phases: AnalysisPhase[];
+}
+
+export interface PersistedAiAnalysis {
+  id: string;
+  requestId: string;
+  agencyId: string;
+  version: number;
+  sourceBriefVersion: string;
+  analysisStatus: AnalysisReviewStatus;
+  isAiGenerated: boolean;
+  editedBy: string | null;
+  createdAt: string;
+  updatedAt: string;
+  data: BriefAnalysisData;
 }
 
 export interface OriginalBriefOverviewData {

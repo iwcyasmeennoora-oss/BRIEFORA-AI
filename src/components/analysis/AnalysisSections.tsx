@@ -10,6 +10,7 @@ interface AnalysisSectionsProps {
   analysis: BriefAnalysisData;
   isEditing: boolean;
   onChange: (updated: BriefAnalysisData) => void;
+  isDatabaseRecord?: boolean;
 }
 
 const inputBaseClass =
@@ -146,6 +147,7 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
   analysis,
   isEditing,
   onChange,
+  isDatabaseRecord = false,
 }) => {
   const [riskPanelOpen, setRiskPanelOpen] = useState(true);
   const [phasesOpen, setPhasesOpen] = useState(true);
@@ -173,7 +175,7 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
         <div className="flex flex-col gap-2 border-b border-white/[0.08] pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4AF6A]">
-              Sample / Demo AI Analysis
+              {isDatabaseRecord ? 'Structured AI Scope Analysis' : 'Sample / Demo AI Analysis'}
             </p>
             <h2
               id="analysis-summary-heading"
@@ -184,7 +186,13 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
           </div>
 
           <span className="text-xs text-[#7F8CA6]">
-            {isEditing ? 'Edit mode active · Changes stay in this session' : 'Draft structured scope'}
+            {isEditing
+              ? isDatabaseRecord
+                ? 'Edit mode active · Save Changes to persist'
+                : 'Edit mode active · Changes stay in this session'
+              : isDatabaseRecord
+                ? 'Persisted structured scope'
+                : 'Draft structured scope'}
           </span>
         </div>
 
@@ -329,7 +337,9 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4AF6A]">
-              Governance &amp; Readiness (Sample Data)
+              {isDatabaseRecord
+                ? 'Governance & Readiness'
+                : 'Governance & Readiness (Sample Data)'}
             </p>
             <h2
               id="alignment-panel-heading"
@@ -400,7 +410,7 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4AF6A]">
-              J. Delivery Roadmap (Sample Data)
+              {isDatabaseRecord ? 'J. Delivery Roadmap' : 'J. Delivery Roadmap (Sample Data)'}
             </p>
             <h2
               id="phases-heading"

@@ -192,7 +192,7 @@ function AppContent() {
     } catch {
       reference = rawReference;
     }
-    const resolvedReference = reference.trim() || 'DEMO-BRF-FIT24';
+    const resolvedReference = reference.trim();
 
     return (
       <ProtectedRoute

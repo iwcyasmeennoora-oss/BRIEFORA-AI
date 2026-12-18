@@ -5,13 +5,21 @@ import { OriginalBriefOverviewData } from '../../types/briefAnalysis';
 interface OriginalBriefOverviewProps {
   brief: OriginalBriefOverviewData;
   isFromSessionSubmission: boolean;
+  isDatabaseRecord?: boolean;
 }
 
 export const OriginalBriefOverview: React.FC<OriginalBriefOverviewProps> = ({
   brief,
   isFromSessionSubmission,
+  isDatabaseRecord = false,
 }) => {
   const [expanded, setExpanded] = useState(false);
+
+  const sourceLabel = isDatabaseRecord
+    ? 'Saved Client Brief'
+    : isFromSessionSubmission
+      ? 'Session Intake'
+      : 'Sample Client Brief';
 
   return (
     <section
@@ -21,7 +29,7 @@ export const OriginalBriefOverview: React.FC<OriginalBriefOverviewProps> = ({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4AF6A]">
-            Source Document · {isFromSessionSubmission ? 'Session Intake' : 'Sample Client Brief'}
+            Source Document · {sourceLabel}
           </p>
           <h2
             id="original-brief-heading"
@@ -35,7 +43,7 @@ export const OriginalBriefOverview: React.FC<OriginalBriefOverviewProps> = ({
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded((prev) => !prev)}
-          className="inline-flex min-h-[42px] w-fit items-center gap-2 rounded-xl border border-white/12 px-4 text-xs font-medium text-[#D6DFEE] transition-colors hover:border-[#D4AF6A]/45 hover:text-[#F8F3EA] focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+          className="inline-flex min-h-[42px] w-fit items-center gap-2 rounded-xl border border-white/12 px-4 text-xs font-medium text-[#D6DFEE] transition-colors hover:border-[#D4AF6A]/45 hover:text-[#F8F3EA] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] cursor-pointer"
         >
           <span>{expanded ? 'Collapse full brief' : 'Expand full brief'}</span>
           {expanded ? (
@@ -46,7 +54,7 @@ export const OriginalBriefOverview: React.FC<OriginalBriefOverviewProps> = ({
         </button>
       </div>
 
-      {isFromSessionSubmission && (
+      {isFromSessionSubmission && !isDatabaseRecord && (
         <p className="mt-4 rounded-xl border border-white/[0.08] bg-[#070B16]/70 px-4 py-2.5 text-xs text-[#A8B4CA]">
           Displaying your in-session intake brief. Because no live AI service is connected in this demo, the analysis sections below use static sample preview content.
         </p>

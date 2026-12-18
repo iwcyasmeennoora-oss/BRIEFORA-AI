@@ -9,6 +9,7 @@ import {
   Lock,
   Plus,
   RefreshCw,
+  Sparkles,
 } from 'lucide-react';
 import { Logo } from '../Logo';
 import { useAuth } from '../../context/AuthContext';
@@ -565,13 +566,28 @@ export const RequestStatusPage: React.FC<RequestStatusPageProps> = ({
                   <span>Start Another Brief</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => onNavigate(hasAgencyAccess ? '/app/dashboard' : '/portal')}
-                  className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#D4AF6A] px-6 text-sm font-semibold text-[#070B16] transition-colors hover:bg-[#DFC79F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF6A] cursor-pointer"
-                >
-                  <span>{hasAgencyAccess ? 'Open Agency Workspace' : 'Open Client Portal'}</span>
-                </button>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  {hasAgencyAccess && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onNavigate(`/app/brief-analysis/${encodeURIComponent(record.id)}`)
+                      }
+                      className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#D4AF6A]/45 bg-[#0F172D] px-5 text-sm font-medium text-[#EADBC2] transition-colors hover:border-[#D4AF6A] hover:text-[#F8F3EA] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] cursor-pointer"
+                    >
+                      <Sparkles className="h-4 w-4 text-[#D4AF6A]" aria-hidden="true" />
+                      <span>Open AI Brief Analysis</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(hasAgencyAccess ? '/app/dashboard' : '/portal')}
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#D4AF6A] px-6 text-sm font-semibold text-[#070B16] transition-colors hover:bg-[#DFC79F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF6A] cursor-pointer"
+                  >
+                    <span>{hasAgencyAccess ? 'Open Agency Workspace' : 'Open Client Portal'}</span>
+                  </button>
+                </div>
               </div>
             </section>
           </>

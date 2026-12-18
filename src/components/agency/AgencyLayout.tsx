@@ -9,6 +9,7 @@ import {
   Plus,
   Settings,
   ShieldCheck,
+  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -18,6 +19,7 @@ import { Logo } from '../Logo';
 export type AgencyNavSection =
   | 'dashboard'
   | 'requests'
+  | 'analysis'
   | 'projects'
   | 'tasks'
   | 'team'
@@ -44,6 +46,7 @@ interface NavItemConfig {
 const NAV_ITEMS: NavItemConfig[] = [
   { id: 'dashboard', label: 'Dashboard', path: '/app/dashboard', icon: LayoutDashboard },
   { id: 'requests', label: 'Client Requests', path: '/app/requests', icon: Inbox },
+  { id: 'analysis', label: 'AI Brief Analysis', path: '/app/brief-analysis', icon: Sparkles },
   { id: 'projects', label: 'Projects', path: '/app/projects', icon: FolderKanban },
   { id: 'tasks', label: 'Tasks', path: '/app/tasks', icon: CheckSquare },
   { id: 'team', label: 'Team', path: '/app/team', icon: Users },
