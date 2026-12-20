@@ -64,6 +64,35 @@ export function validateReferenceFile(file: File): {
   };
 }
 
+export function getAllowedMimeTypeForExtension(extension: string): string {
+  switch (extension.toLowerCase()) {
+    case 'pdf':
+      return 'application/pdf';
+    case 'docx':
+      return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    case 'png':
+      return 'image/png';
+    case 'jpg':
+    case 'jpeg':
+      return 'image/jpeg';
+    default:
+      return 'application/octet-stream';
+  }
+}
+
+export function sanitizeStorageFileName(fileName: string): string {
+  const parts = fileName.split('.');
+  const rawExt = parts.length > 1 ? parts.pop()!.toLowerCase() : '';
+  const baseName = parts.join('.') || 'file';
+  const cleanedBase = baseName
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60) || 'file';
+  const cleanedExt = rawExt.replace(/[^a-z0-9]/g, '').slice(0, 10);
+  return cleanedExt ? `${cleanedBase}.${cleanedExt}` : cleanedBase;
+}
+
 export function validateWizardStep(step: number, data: BriefFormData): StepFieldErrors {
   const errors: StepFieldErrors = {};
 

@@ -52,14 +52,14 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
       description="Enter your account email address and we will send a secure password recovery link."
       onNavigate={onNavigate}
       footerContent={
-        <div className="flex flex-col gap-3 text-center text-xs text-[#9AA6BC] sm:flex-row sm:items-center sm:justify-between sm:text-left">
+        <div className="flex flex-col gap-2.5 text-center text-[13px] text-[#94A3B8] sm:flex-row sm:items-center sm:justify-between sm:text-left">
           <a
             href="/login"
             onClick={(e) => {
               e.preventDefault();
               onNavigate('/login');
             }}
-            className="font-medium text-[#D4AF6A] transition-colors hover:text-[#EADBC2] focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+            className="font-medium text-[#D4AF6A] hover:underline"
           >
             Back to Sign In
           </a>
@@ -69,9 +69,9 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
               e.preventDefault();
               onNavigate('/');
             }}
-            className="text-[#9AA6BC] transition-colors hover:text-[#F8F3EA] focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+            className="text-[#8F99AA] hover:text-[#F8F9FA]"
           >
-            Back to homepage
+            Back to home
           </a>
         </div>
       }
@@ -79,17 +79,17 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
       {status === 'sent' ? (
         <div
           role="status"
-          className="rounded-xl border border-[#D4AF6A]/40 bg-[#080E1F] p-5 text-sm"
+          className="rounded-lg border border-emerald-400/30 bg-emerald-500/10 p-5 text-[13.5px]"
         >
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
+            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-200" aria-hidden="true" />
             <div>
-              <p className="font-display text-base font-semibold text-[#F8F3EA]">
+              <p className="font-editorial text-[15px] font-semibold text-[#F8F9FA]">
                 Recovery link sent
               </p>
-              <p className="mt-2 text-xs leading-relaxed text-[#B2BDD0] sm:text-sm">
+              <p className="mt-2 text-[13px] leading-relaxed text-[#CBD5E1]">
                 If an account exists for{' '}
-                <span className="font-medium text-[#EADBC2]">{sentEmail}</span>, password reset
+                <span className="font-medium text-[#F8F9FA]">{sentEmail}</span>, password reset
                 instructions have been dispatched. Open the recovery link in your email to set a new
                 password.
               </p>
@@ -103,14 +103,14 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
                 setStatus('idle');
                 setSubmittedOnce(false);
               }}
-              className="inline-flex min-h-[42px] flex-1 items-center justify-center rounded-lg border border-[#E8D5B5]/25 px-4 text-xs font-medium text-[#F4EFE6] transition-colors hover:border-[#D4AF6A]/45 hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] cursor-pointer"
+              className="inline-flex h-10 flex-1 items-center justify-center rounded-md border border-white/[0.14] bg-[#0B1122] px-4 text-[13px] font-medium text-[#F8F9FA] hover:bg-white/[0.06] cursor-pointer"
             >
               Send to Another Email
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/login')}
-              className="inline-flex min-h-[42px] flex-1 items-center justify-center rounded-lg bg-[#D4AF6A] px-4 text-xs font-semibold text-[#070B16] transition-colors hover:bg-[#E2BF7D] focus-visible:outline-2 focus-visible:outline-[#F8F3EA] cursor-pointer"
+              className="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-[#D4AF6A] px-4 text-[13px] font-medium text-[#070B16] hover:bg-[#E0BF7E] cursor-pointer"
             >
               Back to Sign In
             </button>
@@ -121,7 +121,7 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
           {((!isSupabaseConfigured && configError) || status === 'error') && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-lg border border-[#E57373]/40 bg-[#E57373]/10 px-3.5 py-2.5 text-xs text-[#F5B5B5]"
+              className="flex items-start gap-2.5 rounded-md border border-rose-400/30 bg-rose-500/10 px-3.5 py-2.5 text-[13px] text-rose-200"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
@@ -133,7 +133,7 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
           )}
 
           <div>
-            <label htmlFor="forgot-email" className="block text-xs font-medium text-[#EADBC2]">
+            <label htmlFor="forgot-email" className="block text-[13px] font-medium text-[#F8F9FA]">
               Email address
             </label>
             <input
@@ -160,14 +160,14 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
               disabled={status === 'submitting'}
               aria-invalid={Boolean(emailError)}
               aria-describedby={emailError ? 'forgot-email-error' : undefined}
-              className={`mt-1.5 block w-full rounded-lg border bg-[#070B16] px-3.5 py-2.5 text-sm text-[#F8F3EA] placeholder-[#65738E] transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
+              className={`mt-1.5 block w-full rounded-md border bg-[#0B1122] px-3.5 py-2.5 text-[14px] text-[#F8F9FA] placeholder:text-[#667085] transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-[#0E1529] ${
                 emailError
-                  ? 'border-[#E57373]/75 focus:border-[#E57373]'
-                  : 'border-white/[0.12] focus:border-[#D4AF6A]'
+                  ? 'border-rose-400/60 focus:border-rose-400 focus:ring-rose-400/20'
+                  : 'border-white/[0.14] focus:border-[#D4AF6A]/55 focus:ring-[#D4AF6A]/25'
               }`}
             />
             {emailError && (
-              <p id="forgot-email-error" role="alert" className="mt-1.5 text-xs text-[#F29B9B]">
+              <p id="forgot-email-error" role="alert" className="mt-1.5 text-[12px] text-rose-200">
                 {emailError}
               </p>
             )}
@@ -176,7 +176,7 @@ export const ForgotPasswordPage: React.FC<ForgotPasswordPageProps> = ({ onNaviga
           <button
             type="submit"
             disabled={status === 'submitting'}
-            className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#D4AF6A] px-5 text-sm font-semibold text-[#070B16] transition-all duration-150 hover:bg-[#E2BF7D] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F8F3EA] disabled:cursor-not-allowed disabled:opacity-75 cursor-pointer"
+            className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#D4AF6A] px-5 text-[14px] font-medium text-[#070B16] transition-colors hover:bg-[#E0BF7E] disabled:cursor-not-allowed disabled:opacity-65 cursor-pointer"
           >
             {status === 'submitting' ? (
               <>

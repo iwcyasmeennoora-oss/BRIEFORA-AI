@@ -38,7 +38,7 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
 
   return (
     <div>
-      <label htmlFor={id} className="block text-xs font-medium text-[#EADBC2]">
+      <label htmlFor={id} className="block text-[13px] font-medium text-[#F8F9FA]">
         {label}
       </label>
 
@@ -55,10 +55,10 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
           disabled={disabled}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy || undefined}
-          className={`block w-full rounded-lg border bg-[#070B16] py-2.5 pr-12 pl-3.5 text-sm text-[#F8F3EA] placeholder-[#65738E] transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
+          className={`block w-full rounded-md border bg-[#0B1122] py-2.5 pr-11 pl-3.5 text-[14px] text-[#F8F9FA] placeholder:text-[#667085] transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-[#0E1529] disabled:text-[#8F99AA] ${
             error
-              ? 'border-[#E57373]/75 focus:border-[#E57373]'
-              : 'border-white/[0.12] focus:border-[#D4AF6A]'
+              ? 'border-rose-400/60 focus:border-rose-400 focus:ring-rose-400/20'
+              : 'border-white/[0.14] focus:border-[#D4AF6A]/55 focus:ring-[#D4AF6A]/25'
           }`}
         />
 
@@ -68,7 +68,7 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
           disabled={disabled}
           aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
           aria-pressed={visible}
-          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-[#9AA6BC] transition-colors hover:text-[#F8F3EA] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#D4AF6A] disabled:cursor-not-allowed cursor-pointer"
+          className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-[#8F99AA] transition-colors hover:text-[#F8F9FA] disabled:cursor-not-allowed cursor-pointer"
         >
           {visible ? (
             <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -79,13 +79,13 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
       </div>
 
       {helperText && !error && (
-        <p id={helperId} className="mt-1.5 text-xs text-[#7F8CA6]">
+        <p id={helperId} className="mt-1.5 text-[12px] text-[#8F99AA]">
           {helperText}
         </p>
       )}
 
       {error && (
-        <p id={errorId} role="alert" className="mt-1.5 text-xs text-[#F29B9B]">
+        <p id={errorId} role="alert" className="mt-1.5 text-[12px] text-rose-200">
           {error}
         </p>
       )}

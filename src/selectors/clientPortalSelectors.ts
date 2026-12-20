@@ -47,6 +47,9 @@ export interface ClientPortalFile {
   extension: string;
   uploadedAt: string;
   accessLabel: string;
+  storagePath?: string;
+  uploadedBy?: string;
+  canDelete?: boolean;
 }
 
 export interface ClientPortalProjectSummary {

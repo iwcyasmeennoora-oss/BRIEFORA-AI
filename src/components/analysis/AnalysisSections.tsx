@@ -14,24 +14,24 @@ interface AnalysisSectionsProps {
 }
 
 const inputBaseClass =
-  'w-full rounded-xl border border-white/12 bg-[#070B16]/85 px-4 py-2.5 text-sm text-[#F8F3EA] placeholder:text-[#66748F] transition-colors focus:border-[#D4AF6A]/65 focus:outline-none focus:ring-1 focus:ring-[#D4AF6A]/30';
+  'w-full rounded-md border border-white/[0.14] bg-[#0B1122] px-3.5 py-2 text-[14px] text-[#F8F9FA] placeholder:text-[#667085] transition-colors focus:border-[#D4AF6A]/55 focus:outline-none focus:ring-2 focus:ring-[#D4AF6A]/25';
 
 const COMPLEXITY_STYLES: Record<
   AnalysisComplexity,
   { badge: string; bars: number; hint: string }
 > = {
   Low: {
-    badge: 'border-emerald-400/35 bg-emerald-500/10 text-emerald-200',
+    badge: 'text-emerald-200',
     bars: 1,
     hint: 'Straightforward scope with minimal external dependencies.',
   },
   Medium: {
-    badge: 'border-[#D4AF6A]/45 bg-[#D4AF6A]/12 text-[#EADBC2]',
+    badge: 'text-[#D4AF6A]',
     bars: 2,
     hint: 'Balanced delivery scope involving third-party booking & enquiry touchpoints.',
   },
   High: {
-    badge: 'border-amber-400/45 bg-amber-500/12 text-amber-200',
+    badge: 'text-amber-200',
     bars: 3,
     hint: 'Multi-system architecture requiring staged discovery and integration sign-off.',
   },
@@ -81,15 +81,15 @@ const EditableListSection: React.FC<EditableListSectionProps> = ({
   return (
     <div className="py-6 first:pt-0 last:pb-0">
       <div className="flex items-center justify-between gap-4">
-        <h3 className="font-display text-base font-medium text-[#F8F3EA]">
-          <span className="mr-2 font-mono text-xs text-[#D4AF6A]">{code}.</span>
+        <h3 className="font-editorial text-[15.5px] font-semibold text-[#F8F9FA]">
+          <span className="mr-2 font-mono text-[12px] font-medium text-[#D4AF6A]">{code}.</span>
           {title}
         </h3>
         {isEditing && (
           <button
             type="button"
             onClick={handleAddItem}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4AF6A]/40 px-3 text-xs font-medium text-[#EADBC2] transition-colors hover:border-[#D4AF6A] hover:bg-[#D4AF6A]/10 focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/[0.14] bg-[#0B1122] px-3 text-[12.5px] font-medium text-[#F8F9FA] transition-colors hover:bg-white/[0.06] cursor-pointer"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{addLabel}</span>
@@ -98,25 +98,27 @@ const EditableListSection: React.FC<EditableListSectionProps> = ({
       </div>
 
       {isEditing ? (
-        <div className="mt-4 space-y-2.5">
+        <div className="mt-3.5 space-y-2">
           {items.length === 0 && (
-            <p className="text-xs text-[#7F8CA6]">No entries yet. Use &ldquo;{addLabel}&rdquo; to add one.</p>
+            <p className="text-[12.5px] text-[#8F99AA]">
+              No entries yet. Use &ldquo;{addLabel}&rdquo; to add one.
+            </p>
           )}
           {items.map((item, index) => (
-            <div key={`${code}-edit-${index}`} className="flex items-start gap-2.5">
+            <div key={`${code}-edit-${index}`} className="flex items-start gap-2">
               <input
                 type="text"
                 value={item}
                 aria-label={`${title} item ${index + 1}`}
                 placeholder={placeholder}
                 onChange={(e) => handleItemChange(index, e.target.value)}
-                className={`${inputBaseClass} min-h-[44px] flex-1`}
+                className={`${inputBaseClass} min-h-[40px] flex-1`}
               />
               <button
                 type="button"
                 onClick={() => handleRemoveItem(index)}
                 aria-label={`Remove ${title} item ${index + 1}`}
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-white/10 text-[#94A3BD] transition-colors hover:border-rose-400/40 hover:text-rose-300 focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-white/[0.08] bg-[#0B1122] text-[#8F99AA] transition-colors hover:border-rose-400/30 hover:bg-rose-500/10 hover:text-rose-200 cursor-pointer"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -124,15 +126,15 @@ const EditableListSection: React.FC<EditableListSectionProps> = ({
           ))}
         </div>
       ) : (
-        <ul className="mt-3.5 space-y-2.5">
+        <ul className="mt-3 space-y-2">
           {items.map((item, index) => (
             <li
               key={`${code}-view-${index}`}
-              className="flex items-start gap-3 text-sm leading-relaxed text-[#C6D1E4]"
+              className="flex items-start gap-3 text-[14px] leading-relaxed text-[#CBD5E1]"
             >
               <span
                 aria-hidden="true"
-                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D4AF6A]/80"
+                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D4AF6A]/15"
               />
               <span>{item}</span>
             </li>
@@ -167,25 +169,24 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Core Scope Summary Panel: A, B, C, I */}
       <section
         aria-labelledby="analysis-summary-heading"
-        className="rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122] p-6 sm:p-8"
+        className="rounded-xl border border-white/[0.08] bg-[#0B1122] p-6 sm:p-8"
       >
         <div className="flex flex-col gap-2 border-b border-white/[0.08] pb-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4AF6A]">
+            <p className="text-[12px] font-medium text-[#94A3B8]">
               {isDatabaseRecord ? 'Structured AI Scope Analysis' : 'Sample / Demo AI Analysis'}
             </p>
             <h2
               id="analysis-summary-heading"
-              className="font-display mt-1.5 text-xl font-medium text-[#F8F3EA]"
+              className="mt-1 font-editorial text-[19px] font-semibold tracking-[-0.015em] text-[#F8F9FA]"
             >
               AI Analysis Summary
             </h2>
           </div>
 
-          <span className="text-xs text-[#7F8CA6]">
+          <span className="text-[12.5px] text-[#8F99AA]">
             {isEditing
               ? isDatabaseRecord
                 ? 'Edit mode active · Save Changes to persist'
@@ -196,11 +197,10 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
           </span>
         </div>
 
-        <div className="divide-y divide-white/[0.07] pt-6">
-          {/* A. Brief Summary */}
+        <div className="divide-y divide-white/[0.08] pt-6">
           <div className="pb-6">
-            <h3 className="font-display text-base font-medium text-[#F8F3EA]">
-              <span className="mr-2 font-mono text-xs text-[#D4AF6A]">A.</span>
+            <h3 className="font-editorial text-[15.5px] font-semibold text-[#F8F9FA]">
+              <span className="mr-2 font-mono text-[12px] font-medium text-[#D4AF6A]">A.</span>
               Brief Summary
             </h3>
             {isEditing ? (
@@ -209,19 +209,18 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
                 aria-label="Brief Summary"
                 value={analysis.briefSummary}
                 onChange={(e) => onChange({ ...analysis, briefSummary: e.target.value })}
-                className={`${inputBaseClass} mt-3.5 resize-y leading-relaxed`}
+                className={`${inputBaseClass} mt-3 resize-y leading-relaxed`}
               />
             ) : (
-              <p className="mt-3 text-sm leading-relaxed text-[#C6D1E4]">
+              <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#CBD5E1]">
                 {analysis.briefSummary}
               </p>
             )}
           </div>
 
-          {/* B. Business Goal */}
           <div className="py-6">
-            <h3 className="font-display text-base font-medium text-[#F8F3EA]">
-              <span className="mr-2 font-mono text-xs text-[#D4AF6A]">B.</span>
+            <h3 className="font-editorial text-[15.5px] font-semibold text-[#F8F9FA]">
+              <span className="mr-2 font-mono text-[12px] font-medium text-[#D4AF6A]">B.</span>
               Business Goal
             </h3>
             {isEditing ? (
@@ -230,16 +229,15 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
                 aria-label="Business Goal"
                 value={analysis.businessGoal}
                 onChange={(e) => onChange({ ...analysis, businessGoal: e.target.value })}
-                className={`${inputBaseClass} mt-3.5 resize-y leading-relaxed`}
+                className={`${inputBaseClass} mt-3 resize-y leading-relaxed`}
               />
             ) : (
-              <p className="mt-3 text-sm leading-relaxed text-[#C6D1E4]">
+              <p className="mt-2.5 text-[14.5px] leading-relaxed text-[#CBD5E1]">
                 {analysis.businessGoal}
               </p>
             )}
           </div>
 
-          {/* C. Target Users */}
           <EditableListSection
             code="C"
             title="Target Users"
@@ -250,7 +248,6 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
             onUpdateItems={(next) => updateListField('targetUsers', next)}
           />
 
-          {/* D. Requirements */}
           <EditableListSection
             code="D"
             title="Requirements"
@@ -261,7 +258,6 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
             onUpdateItems={(next) => updateListField('requirements', next)}
           />
 
-          {/* E. Clarification Questions */}
           <EditableListSection
             code="E"
             title="Clarification Questions"
@@ -272,15 +268,14 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
             onUpdateItems={(next) => updateListField('clarificationQuestions', next)}
           />
 
-          {/* I. Complexity Indicator */}
           <div className="pt-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 className="font-display text-base font-medium text-[#F8F3EA]">
-                  <span className="mr-2 font-mono text-xs text-[#D4AF6A]">I.</span>
+                <h3 className="font-editorial text-[15.5px] font-semibold text-[#F8F9FA]">
+                  <span className="mr-2 font-mono text-[12px] font-medium text-[#D4AF6A]">I.</span>
                   Complexity
                 </h3>
-                <p className="mt-1 text-xs text-[#8E9BB3]">{complexityStyle.hint}</p>
+                <p className="mt-1 text-[13px] text-[#8F99AA]">{complexityStyle.hint}</p>
               </div>
 
               {isEditing ? (
@@ -294,10 +289,10 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
                         role="radio"
                         aria-checked={active}
                         onClick={() => onChange({ ...analysis, complexity: level })}
-                        className={`min-h-[40px] rounded-lg border px-3.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[#D4AF6A] ${
+                        className={`h-9 rounded-md border px-3.5 text-[13px] font-medium transition-colors cursor-pointer ${
                           active
-                            ? 'border-[#D4AF6A] bg-[#D4AF6A]/15 text-[#F8F3EA]'
-                            : 'border-white/12 bg-[#070B16]/70 text-[#A8B4CA] hover:border-white/25'
+                            ? 'border-[#D4AF6A]/55 bg-[#D4AF6A]/10 text-[#D4AF6A]'
+                            : 'border-white/[0.14] bg-[#0B1122] text-[#CBD5E1] hover:bg-white/[0.06]'
                         }`}
                       >
                         {level}
@@ -311,15 +306,13 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
                     {[1, 2, 3].map((step) => (
                       <span
                         key={step}
-                        className={`h-2 w-5 rounded-sm ${
-                          step <= complexityStyle.bars ? 'bg-[#D4AF6A]' : 'bg-white/12'
+                        className={`h-1.5 w-5 rounded-sm ${
+                          step <= complexityStyle.bars ? 'bg-[#D4AF6A]' : 'bg-white/[0.1]'
                         }`}
                       />
                     ))}
                   </div>
-                  <span
-                    className={`inline-flex items-center rounded-lg border px-3 py-1 text-xs font-medium ${complexityStyle.badge}`}
-                  >
+                  <span className={`text-[13.5px] font-semibold ${complexityStyle.badge}`}>
                     {analysis.complexity} Complexity
                   </span>
                 </div>
@@ -329,21 +322,20 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
         </div>
       </section>
 
-      {/* Collapsible Alignment & Risk Panel: F, G, H */}
       <section
         aria-labelledby="alignment-panel-heading"
-        className="rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122] p-6 sm:p-8"
+        className="rounded-xl border border-white/[0.08] bg-[#0B1122] p-6 sm:p-8"
       >
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4AF6A]">
+            <p className="text-[12px] font-medium text-[#94A3B8]">
               {isDatabaseRecord
                 ? 'Governance & Readiness'
                 : 'Governance & Readiness (Sample Data)'}
             </p>
             <h2
               id="alignment-panel-heading"
-              className="font-display mt-1.5 text-xl font-medium text-[#F8F3EA]"
+              className="mt-1 font-editorial text-[19px] font-semibold tracking-[-0.015em] text-[#F8F9FA]"
             >
               Assumptions, Risks &amp; Dependencies
             </h2>
@@ -353,20 +345,19 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
             type="button"
             aria-expanded={riskPanelOpen}
             onClick={() => setRiskPanelOpen((prev) => !prev)}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/12 px-4 text-xs font-medium text-[#D6DFEE] transition-colors hover:border-[#D4AF6A]/45 hover:text-[#F8F3EA] focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-white/[0.14] bg-[#0B1122] px-3.5 text-[13px] font-medium text-[#F8F9FA] transition-colors hover:bg-white/[0.06] cursor-pointer"
           >
             <span>{riskPanelOpen ? 'Collapse' : 'Expand'}</span>
             {riskPanelOpen ? (
-              <ChevronUp className="h-4 w-4 text-[#D4AF6A]" aria-hidden="true" />
+              <ChevronUp className="h-4 w-4 text-[#94A3B8]" aria-hidden="true" />
             ) : (
-              <ChevronDown className="h-4 w-4 text-[#D4AF6A]" aria-hidden="true" />
+              <ChevronDown className="h-4 w-4 text-[#94A3B8]" aria-hidden="true" />
             )}
           </button>
         </div>
 
         {riskPanelOpen && (
-          <div className="mt-6 divide-y divide-white/[0.07] border-t border-white/[0.07] pt-6">
-            {/* F. Assumptions */}
+          <div className="mt-6 divide-y divide-white/[0.08] border-t border-white/[0.08] pt-6">
             <EditableListSection
               code="F"
               title="Assumptions"
@@ -377,7 +368,6 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
               onUpdateItems={(next) => updateListField('assumptions', next)}
             />
 
-            {/* G. Risks */}
             <EditableListSection
               code="G"
               title="Risks"
@@ -388,7 +378,6 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
               onUpdateItems={(next) => updateListField('risks', next)}
             />
 
-            {/* H. Dependencies */}
             <EditableListSection
               code="H"
               title="Dependencies"
@@ -402,19 +391,18 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
         )}
       </section>
 
-      {/* Collapsible Delivery Timeline: J. Suggested Development Phases */}
       <section
         aria-labelledby="phases-heading"
-        className="rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122] p-6 sm:p-8"
+        className="rounded-xl border border-white/[0.08] bg-[#0B1122] p-6 sm:p-8"
       >
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4AF6A]">
+            <p className="text-[12px] font-medium text-[#94A3B8]">
               {isDatabaseRecord ? 'J. Delivery Roadmap' : 'J. Delivery Roadmap (Sample Data)'}
             </p>
             <h2
               id="phases-heading"
-              className="font-display mt-1.5 text-xl font-medium text-[#F8F3EA]"
+              className="mt-1 font-editorial text-[19px] font-semibold tracking-[-0.015em] text-[#F8F9FA]"
             >
               Suggested Development Phases
             </h2>
@@ -424,40 +412,35 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
             type="button"
             aria-expanded={phasesOpen}
             onClick={() => setPhasesOpen((prev) => !prev)}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/12 px-4 text-xs font-medium text-[#D6DFEE] transition-colors hover:border-[#D4AF6A]/45 hover:text-[#F8F3EA] focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-white/[0.14] bg-[#0B1122] px-3.5 text-[13px] font-medium text-[#F8F9FA] transition-colors hover:bg-white/[0.06] cursor-pointer"
           >
             <span>{phasesOpen ? 'Collapse' : 'Expand'}</span>
             {phasesOpen ? (
-              <ChevronUp className="h-4 w-4 text-[#D4AF6A]" aria-hidden="true" />
+              <ChevronUp className="h-4 w-4 text-[#94A3B8]" aria-hidden="true" />
             ) : (
-              <ChevronDown className="h-4 w-4 text-[#D4AF6A]" aria-hidden="true" />
+              <ChevronDown className="h-4 w-4 text-[#94A3B8]" aria-hidden="true" />
             )}
           </button>
         </div>
 
         {phasesOpen && (
-          <ol className="relative mt-7 space-y-8 border-t border-white/[0.07] pt-7">
+          <ol className="relative mt-7 space-y-8 border-t border-white/[0.08] pt-7">
             {analysis.phases.map((phase, phaseIndex) => {
               const isLast = phaseIndex === analysis.phases.length - 1;
               return (
                 <li key={phase.id} className="relative flex gap-4 sm:gap-6">
-                  {/* Timeline Rail & Node */}
                   <div className="flex flex-col items-center">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#D4AF6A]/55 bg-[#0F172D] font-mono text-xs font-medium text-[#D4AF6A]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#D4AF6A]/30 bg-[#D4AF6A]/10 font-mono text-[12px] font-medium text-[#D4AF6A] tabular-nums">
                       {String(phaseIndex + 1).padStart(2, '0')}
                     </span>
                     {!isLast && (
-                      <span
-                        aria-hidden="true"
-                        className="mt-2 w-px flex-1 bg-white/[0.1]"
-                      />
+                      <span aria-hidden="true" className="mt-2 w-px flex-1 bg-white/[0.1]" />
                     )}
                   </div>
 
-                  {/* Phase Content */}
-                  <div className="flex-1 pb-2">
-                    <div className="flex flex-col gap-1">
-                      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#94A3BD]">
+                  <div className="flex-1 pb-2 min-w-0">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-mono text-[11.5px] text-[#8F99AA]">
                         {phase.phaseNumber}
                       </span>
 
@@ -469,20 +452,17 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
                           onChange={(e) =>
                             updatePhase(phase.id, (curr) => ({ ...curr, name: e.target.value }))
                           }
-                          className={`${inputBaseClass} mt-1 font-display text-base font-medium`}
+                          className={`${inputBaseClass} mt-1 font-editorial text-[15.5px] font-semibold`}
                         />
                       ) : (
-                        <h3 className="font-display text-lg font-medium text-[#F8F3EA]">
+                        <h3 className="font-editorial text-[17px] font-semibold text-[#F8F9FA]">
                           {phase.name}
                         </h3>
                       )}
                     </div>
 
-                    {/* Objective */}
                     <div className="mt-3">
-                      <p className="text-xs font-medium uppercase tracking-wider text-[#7F8CA6]">
-                        Objective
-                      </p>
+                      <p className="text-[12px] font-medium text-[#8F99AA]">Objective</p>
                       {isEditing ? (
                         <textarea
                           rows={2}
@@ -497,18 +477,15 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
                           className={`${inputBaseClass} mt-1.5 resize-y leading-relaxed`}
                         />
                       ) : (
-                        <p className="mt-1 text-sm leading-relaxed text-[#C6D1E4]">
+                        <p className="mt-1 text-[14px] leading-relaxed text-[#CBD5E1]">
                           {phase.objective}
                         </p>
                       )}
                     </div>
 
-                    {/* Draft Tasks */}
-                    <div className="mt-5">
+                    <div className="mt-4">
                       <div className="flex items-center justify-between gap-4">
-                        <p className="text-xs font-medium uppercase tracking-wider text-[#7F8CA6]">
-                          Draft Tasks
-                        </p>
+                        <p className="text-[12px] font-medium text-[#8F99AA]">Draft Tasks</p>
                         {isEditing && (
                           <button
                             type="button"
@@ -518,7 +495,7 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
                                 draftTasks: [...curr.draftTasks, ''],
                               }))
                             }
-                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#D4AF6A]/40 px-3 text-xs font-medium text-[#EADBC2] transition-colors hover:border-[#D4AF6A] hover:bg-[#D4AF6A]/10 focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+                            className="inline-flex h-8 items-center gap-1 rounded-md border border-white/[0.14] bg-[#0B1122] px-2.5 text-[12px] font-medium text-[#F8F9FA] hover:bg-white/[0.06] cursor-pointer"
                           >
                             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Add task</span>
@@ -527,17 +504,14 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
                       </div>
 
                       {isEditing ? (
-                        <div className="mt-2.5 space-y-2">
+                        <div className="mt-2 space-y-2">
                           {phase.draftTasks.length === 0 && (
-                            <p className="text-xs text-[#7F8CA6]">
+                            <p className="text-[12.5px] text-[#8F99AA]">
                               No draft tasks yet. Add one above.
                             </p>
                           )}
                           {phase.draftTasks.map((task, taskIndex) => (
-                            <div
-                              key={`${phase.id}-task-${taskIndex}`}
-                              className="flex items-center gap-2"
-                            >
+                            <div key={`${phase.id}-task-${taskIndex}`} className="flex items-center gap-2">
                               <input
                                 type="text"
                                 aria-label={`${phase.phaseNumber} task ${taskIndex + 1}`}
@@ -550,7 +524,7 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
                                     return { ...curr, draftTasks: nextTasks };
                                   })
                                 }
-                                className={`${inputBaseClass} min-h-[42px] flex-1`}
+                                className={`${inputBaseClass} min-h-[38px] flex-1`}
                               />
                               <button
                                 type="button"
@@ -558,12 +532,10 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
                                 onClick={() =>
                                   updatePhase(phase.id, (curr) => ({
                                     ...curr,
-                                    draftTasks: curr.draftTasks.filter(
-                                      (_, idx) => idx !== taskIndex
-                                    ),
+                                    draftTasks: curr.draftTasks.filter((_, idx) => idx !== taskIndex),
                                   }))
                                 }
-                                className="inline-flex min-h-[42px] min-w-[42px] shrink-0 items-center justify-center rounded-xl border border-white/10 text-[#94A3BD] transition-colors hover:border-rose-400/40 hover:text-rose-300 focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+                                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-white/[0.08] bg-[#0B1122] text-[#8F99AA] hover:border-rose-400/30 hover:bg-rose-500/10 hover:text-rose-200 cursor-pointer"
                               >
                                 <Trash2 className="h-4 w-4" aria-hidden="true" />
                               </button>
@@ -571,15 +543,15 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
                           ))}
                         </div>
                       ) : (
-                        <ul className="mt-2.5 space-y-2">
+                        <ul className="mt-2 space-y-1.5">
                           {phase.draftTasks.map((task, taskIndex) => (
                             <li
                               key={`${phase.id}-view-task-${taskIndex}`}
-                              className="flex items-start gap-2.5 text-sm leading-relaxed text-[#E9E2D4]"
+                              className="flex items-start gap-2.5 text-[14px] leading-relaxed text-[#F8F9FA]"
                             >
                               <span
                                 aria-hidden="true"
-                                className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#D4AF6A]"
+                                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D4AF6A]/15"
                               />
                               <span>{task}</span>
                             </li>
@@ -588,11 +560,8 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
                       )}
                     </div>
 
-                    {/* Dependency Notes */}
                     <div className="mt-4">
-                      <p className="text-xs font-medium uppercase tracking-wider text-[#7F8CA6]">
-                        Dependency Notes
-                      </p>
+                      <p className="text-[12px] font-medium text-[#8F99AA]">Dependency Notes</p>
                       {isEditing ? (
                         <input
                           type="text"
@@ -604,10 +573,10 @@ export const AnalysisSections: React.FC<AnalysisSectionsProps> = ({
                               dependencyNotes: e.target.value,
                             }))
                           }
-                          className={`${inputBaseClass} mt-1.5 min-h-[42px]`}
+                          className={`${inputBaseClass} mt-1.5 min-h-[38px]`}
                         />
                       ) : (
-                        <p className="mt-1 text-xs leading-relaxed text-[#94A3BD]">
+                        <p className="mt-1 text-[13px] leading-relaxed text-[#94A3B8]">
                           {phase.dependencyNotes}
                         </p>
                       )}

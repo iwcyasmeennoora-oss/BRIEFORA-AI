@@ -127,7 +127,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectTo }) 
       >
         <div className="flex flex-col items-center justify-center py-8 text-center">
           <Loader2 className="h-6 w-6 animate-spin text-[#D4AF6A]" aria-hidden="true" />
-          <p className="mt-3 text-xs text-[#9AA6BC]">Checking active session…</p>
+          <p className="mt-3 text-[13px] text-[#94A3B8]">Checking active session…</p>
         </div>
       </AuthLayout>
     );
@@ -139,18 +139,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectTo }) 
       description="Sign in to access client briefs, AI-structured project plans, and delivery portals."
       onNavigate={onNavigate}
       footerContent={
-        <div className="flex flex-col gap-3 text-center text-xs text-[#9AA6BC] sm:flex-row sm:items-center sm:justify-between sm:text-left">
+        <div className="flex flex-col gap-2.5 text-center text-[13px] text-[#94A3B8] sm:flex-row sm:items-center sm:justify-between sm:text-left">
           <div>
-            <span>New to BRIEFORA AI? </span>
+            <span>New to Briefora AI? </span>
             <a
               href="/signup"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('/signup');
               }}
-              className="font-medium text-[#D4AF6A] transition-colors hover:text-[#EADBC2] focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+              className="font-medium text-[#D4AF6A] hover:underline"
             >
-              Create Account
+              Create account
             </a>
           </div>
           <a
@@ -159,9 +159,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectTo }) 
               e.preventDefault();
               onNavigate('/');
             }}
-            className="text-[#9AA6BC] transition-colors hover:text-[#F8F3EA] focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+            className="text-[#8F99AA] hover:text-[#F8F9FA]"
           >
-            Back to homepage
+            Back to home
           </a>
         </div>
       }
@@ -170,7 +170,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectTo }) 
         {((!isSupabaseConfigured && configError) || authCallbackError || status === 'error') && (
           <div
             role="alert"
-            className="rounded-lg border border-[#E57373]/40 bg-[#E57373]/10 px-3.5 py-2.5 text-xs text-[#F5B5B5]"
+            className="rounded-md border border-rose-400/30 bg-rose-500/10 px-3.5 py-2.5 text-[13px] text-rose-200"
           >
             <div className="flex items-start gap-2.5">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -184,9 +184,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectTo }) 
           </div>
         )}
 
-        {/* Email */}
         <div>
-          <label htmlFor="login-email" className="block text-xs font-medium text-[#EADBC2]">
+          <label htmlFor="login-email" className="block text-[13px] font-medium text-[#F8F9FA]">
             Email address
           </label>
           <input
@@ -203,20 +202,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectTo }) 
             disabled={status === 'submitting'}
             aria-invalid={Boolean(errors.email)}
             aria-describedby={errors.email ? 'login-email-error' : undefined}
-            className={`mt-1.5 block w-full rounded-lg border bg-[#070B16] px-3.5 py-2.5 text-sm text-[#F8F3EA] placeholder-[#65738E] transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`mt-1.5 block w-full rounded-md border bg-[#0B1122] px-3.5 py-2.5 text-[14px] text-[#F8F9FA] placeholder:text-[#667085] transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-[#0E1529] ${
               errors.email
-                ? 'border-[#E57373]/75 focus:border-[#E57373]'
-                : 'border-white/[0.12] focus:border-[#D4AF6A]'
+                ? 'border-rose-400/60 focus:border-rose-400 focus:ring-rose-400/20'
+                : 'border-white/[0.14] focus:border-[#D4AF6A]/55 focus:ring-[#D4AF6A]/25'
             }`}
           />
           {errors.email && (
-            <p id="login-email-error" role="alert" className="mt-1.5 text-xs text-[#F29B9B]">
+            <p id="login-email-error" role="alert" className="mt-1.5 text-[12px] text-rose-200">
               {errors.email}
             </p>
           )}
         </div>
 
-        {/* Password */}
         <PasswordInput
           id="login-password"
           name="password"
@@ -231,11 +229,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectTo }) 
           disabled={status === 'submitting'}
         />
 
-        {/* Remember Me & Forgot Password */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <label
             htmlFor="login-remember"
-            className="inline-flex min-h-[36px] items-center gap-2.5 text-xs text-[#B2BDD0] cursor-pointer select-none"
+            className="inline-flex min-h-[34px] items-center gap-2 text-[13px] text-[#CBD5E1] cursor-pointer select-none"
           >
             <input
               id="login-remember"
@@ -243,7 +240,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectTo }) 
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
               disabled={status === 'submitting'}
-              className="h-4 w-4 rounded border border-white/25 bg-[#070B16] accent-[#D4AF6A] focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+              className="h-4 w-4 rounded border-white/[0.14] accent-[#D4AF6A]"
             />
             <span>Keep me signed in</span>
           </label>
@@ -254,17 +251,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onNavigate, redirectTo }) 
               e.preventDefault();
               onNavigate('/forgot-password');
             }}
-            className="py-1.5 text-xs font-medium text-[#D4AF6A] transition-colors hover:text-[#EADBC2] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] whitespace-nowrap"
+            className="text-[13px] font-medium text-[#D4AF6A] hover:underline whitespace-nowrap"
           >
             Forgot password?
           </a>
         </div>
 
-        {/* Submit */}
         <button
           type="submit"
           disabled={status === 'submitting'}
-          className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#D4AF6A] px-5 text-sm font-semibold text-[#070B16] transition-all duration-150 hover:bg-[#E2BF7D] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F8F3EA] disabled:cursor-not-allowed disabled:opacity-75 cursor-pointer"
+          className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#D4AF6A] px-5 text-[14px] font-medium text-[#070B16] transition-colors hover:bg-[#E0BF7E] disabled:cursor-not-allowed disabled:opacity-65 cursor-pointer"
         >
           {status === 'submitting' ? (
             <>

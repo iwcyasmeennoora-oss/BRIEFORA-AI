@@ -18,15 +18,8 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
   footerContent,
 }) => {
   return (
-    <div className="relative flex min-h-screen flex-col bg-[#070B16] text-[#F4EFE6]">
-      {/* Subtle ambient champagne radiance */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 h-[380px] w-[680px] rounded-full bg-[#D4AF6A]/[0.05] blur-[120px]"
-      />
-
-      {/* Minimal Auth Top Bar */}
-      <header className="relative z-10 border-b border-white/[0.07] bg-[#070B16]/90 backdrop-blur-sm">
+    <div className="flex min-h-screen flex-col bg-[#070B16] text-[#F8F9FA]">
+      <header className="border-b border-white/[0.08] bg-[#070B16]">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <a
             href="/"
@@ -34,8 +27,8 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
               e.preventDefault();
               onNavigate('/');
             }}
-            className="rounded-md py-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#D4AF6A]"
-            aria-label="BRIEFORA AI Home"
+            className="rounded-md py-1"
+            aria-label="Briefora AI Home"
           >
             <Logo />
           </a>
@@ -46,39 +39,34 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
               e.preventDefault();
               onNavigate('/');
             }}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-white/10 px-3.5 text-xs font-medium text-[#D6DFEE] transition-colors hover:border-[#D4AF6A]/45 hover:text-[#F8F3EA] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] whitespace-nowrap shrink-0"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md border border-white/[0.14] bg-[#0B1122] px-3.5 text-[13px] font-medium text-[#F8F9FA] shadow-[0_1px_2px_rgba(32,35,41,0.03)] transition-colors duration-150 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A]/40 whitespace-nowrap shrink-0"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Return to Homepage</span>
+            <span>Back to Home</span>
           </a>
         </div>
       </header>
 
-      {/* Centered Auth Card */}
-      <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-10 sm:px-6 sm:py-14">
-        <div className="w-full max-w-[460px]">
-          <div className="rounded-2xl border border-[#E8D5B5]/18 bg-[#0B1122] p-6 shadow-[0_28px_80px_-24px_rgba(0,0,0,0.85)] sm:p-9">
-            {/* Heading Block */}
+      <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6 sm:py-16">
+        <div className="w-full max-w-[448px]">
+          <div className="rounded-xl border border-white/[0.08] bg-[#0B1122] p-6 shadow-[0_1px_3px_rgba(32,35,41,0.04)] sm:p-9">
             <div>
-              <h1 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#F8F3EA] sm:text-[28px]">
+              <h1 className="font-editorial text-[24px] font-semibold leading-tight tracking-[-0.025em] text-[#F8F9FA] sm:text-[26px]">
                 {title}
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-[#A8B4CA]">{description}</p>
+              <p className="mt-2 text-[14px] leading-relaxed text-[#94A3B8]">{description}</p>
             </div>
 
-            {/* Form / State Content */}
             <div className="mt-7">{children}</div>
 
-            {/* Optional Card Footer Links */}
             {footerContent && (
               <div className="mt-6 border-t border-white/[0.08] pt-5">{footerContent}</div>
             )}
           </div>
 
-          {/* Quiet Security Notice */}
-          <div className="mt-5 flex items-center justify-center gap-2 text-center text-xs text-[#7F8CA6]">
+          <div className="mt-5 flex items-center justify-center gap-2 text-center text-[12px] text-[#8F99AA]">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
-            <span>Protected by Supabase Auth · Encrypted session management.</span>
+            <span>Protected by Supabase Auth · Encrypted session management</span>
           </div>
         </div>
       </main>

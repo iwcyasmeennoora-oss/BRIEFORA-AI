@@ -14,7 +14,7 @@ import { FEATURES, FeatureItem } from '../data/landingData';
 
 const FeatureIcon: React.FC<{ name: FeatureItem['iconName']; className?: string }> = ({
   name,
-  className = 'h-5 w-5',
+  className = 'h-4.5 w-4.5',
 }) => {
   switch (name) {
     case 'brain':
@@ -40,67 +40,48 @@ export const FeaturesSection: React.FC = () => {
   return (
     <section
       id="features"
-      className="relative overflow-hidden border-b border-white/[0.06] bg-[#080D1B] py-20 sm:py-24 lg:py-28"
+      className="border-b border-white/[0.06] bg-[#070B16] py-20 sm:py-24 lg:py-28"
     >
-      {/* Subtle centered radial warmth */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[320px] w-[720px] rounded-full bg-[#D4AF6A]/[0.04] blur-[120px]"
-      />
-
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Centered Editorial Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="mx-auto max-w-2xl text-center"
-        >
-          <p className="text-xs font-medium tracking-[0.18em] text-[#D4AF6A] uppercase">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#D4AF6A]">
             Capabilities
           </p>
-          <h2 className="mt-3 font-editorial text-[clamp(2.1rem,3.6vw,3.1rem)] font-medium leading-[1.1] tracking-[-0.02em] text-[#F8F3EA] text-balance">
-            Designed for calm,{' '}
-            <span className="italic text-[#E8CFA0]">accountable delivery.</span>
+          <h2 className="font-editorial mt-3 text-[clamp(2rem,3.6vw,3rem)] font-medium leading-[1.1] tracking-[-0.015em] text-[#F8F9FA]">
+            Designed for calm,
+            <br />
+            <span className="italic text-[#D4AF6A]">accountable</span> delivery.
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-[#9AA6BC] sm:text-base">
+          <p className="mt-4 text-[14.5px] leading-relaxed text-[#8F99AA]">
             Everything your agency needs to move from initial brief to confident client sign-off.
           </p>
-        </motion.div>
+        </div>
 
-        {/* Balanced 4x2 Luxury Card Grid with Smooth Staggered Transitions */}
-        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Exact 4x2 dark feature card grid from video */}
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((feature, index) => (
             <motion.article
               key={feature.id}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{
-                duration: 0.42,
-                delay: (index % 4) * 0.06,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="group relative flex flex-col justify-between rounded-2xl border border-[#E8D5B5]/14 bg-[#0B1224]/90 p-7 shadow-[inset_0_1px_0_rgba(232,213,181,0.06)] transition-all duration-200 hover:-translate-y-1 hover:border-[#D4AF6A]/45 hover:bg-[#0F1830]"
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.35, delay: index * 0.03, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-col rounded-xl border border-white/[0.08] bg-[#0B1122] p-6 transition-colors duration-150 hover:border-[#D4AF6A]/35"
             >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#D4AF6A]/30 bg-[#070B16] text-[#EADBC2] transition-colors duration-200 group-hover:border-[#D4AF6A]/65 group-hover:text-[#F8F3EA]">
-                    <FeatureIcon name={feature.iconName} className="h-5 w-5" />
-                  </span>
-                  <span className="font-mono text-xs text-[#6E7B94] tabular-nums transition-colors duration-200 group-hover:text-[#D4AF6A]">
-                    0{index + 1}
-                  </span>
-                </div>
-
-                <h3 className="mt-6 font-display text-[17px] font-semibold tracking-tight text-[#F8F3EA]">
-                  {feature.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#9AA6BC]">
-                  {feature.description}
-                </p>
+              <div className="flex items-center justify-between">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/[0.1] bg-[#070B16] text-[#D4AF6A]">
+                  <FeatureIcon name={feature.iconName} />
+                </span>
+                <span className="font-mono text-[11.5px] text-[#667085] tabular-nums">
+                  0{index + 1}
+                </span>
               </div>
+              <h3 className="mt-5 font-sans text-[15.5px] font-semibold text-[#F8F9FA]">
+                {feature.title}
+              </h3>
+              <p className="mt-2 text-[13.5px] leading-relaxed text-[#8F99AA]">
+                {feature.description}
+              </p>
             </motion.article>
           ))}
         </div>

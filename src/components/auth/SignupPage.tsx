@@ -125,7 +125,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
       >
         <div className="flex flex-col items-center justify-center py-8 text-center">
           <Loader2 className="h-6 w-6 animate-spin text-[#D4AF6A]" aria-hidden="true" />
-          <p className="mt-3 text-xs text-[#9AA6BC]">Preparing account setup…</p>
+          <p className="mt-3 text-[13px] text-[#94A3B8]">Preparing account setup…</p>
         </div>
       </AuthLayout>
     );
@@ -134,10 +134,10 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
   return (
     <AuthLayout
       title="Create your account"
-      description="Create your BRIEFORA AI account to manage project briefs, scopes, and client delivery."
+      description="Create your Briefora AI account to manage project briefs, scopes, and client delivery."
       onNavigate={onNavigate}
       footerContent={
-        <div className="flex flex-col gap-3 text-center text-xs text-[#9AA6BC] sm:flex-row sm:items-center sm:justify-between sm:text-left">
+        <div className="flex flex-col gap-2.5 text-center text-[13px] text-[#94A3B8] sm:flex-row sm:items-center sm:justify-between sm:text-left">
           <div>
             <span>Already have an account? </span>
             <a
@@ -146,9 +146,9 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
                 e.preventDefault();
                 onNavigate('/login');
               }}
-              className="font-medium text-[#D4AF6A] transition-colors hover:text-[#EADBC2] focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+              className="font-medium text-[#D4AF6A] hover:underline"
             >
-              Sign In
+              Sign in
             </a>
           </div>
           <a
@@ -157,9 +157,9 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
               e.preventDefault();
               onNavigate('/');
             }}
-            className="text-[#9AA6BC] transition-colors hover:text-[#F8F3EA] focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+            className="text-[#8F99AA] hover:text-[#F8F9FA]"
           >
-            Back to homepage
+            Back to home
           </a>
         </div>
       }
@@ -167,25 +167,25 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
       {status === 'confirm-email' ? (
         <div
           role="status"
-          className="rounded-xl border border-[#D4AF6A]/40 bg-[#080E1F] p-5 text-sm"
+          className="rounded-lg border border-amber-400/35 bg-amber-500/10 p-5 text-[13.5px] text-amber-200"
         >
           <div className="flex items-start gap-3">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             <div>
-              <p className="font-display text-base font-semibold text-[#F8F3EA]">
-                Disable email confirmation in Supabase
+              <p className="font-editorial text-[15px] font-semibold text-[#F8F9FA]">
+                Email confirmation required in Supabase
               </p>
-              <p className="mt-2 text-xs leading-relaxed text-[#B2BDD0] sm:text-sm">
+              <p className="mt-2 text-[13px] leading-relaxed text-[#CBD5E1]">
                 Account created for{' '}
-                <span className="font-medium text-[#EADBC2]">{confirmedTargetEmail}</span>, but
+                <span className="font-medium text-[#F8F9FA]">{confirmedTargetEmail}</span>, but
                 Supabase currently requires email verification before issuing a session. To allow
                 instant sign-up without email confirmation, go to{' '}
-                <span className="font-medium text-[#EADBC2]">
+                <span className="font-medium text-[#F8F9FA]">
                   Supabase Dashboard → Authentication → Providers → Email
                 </span>{' '}
-                and turn OFF <span className="font-medium text-[#EADBC2]">Confirm email</span>, then
+                and turn OFF <span className="font-medium text-[#F8F9FA]">Confirm email</span>, then
                 delete this pending user in{' '}
-                <span className="font-medium text-[#EADBC2]">Authentication → Users</span> and sign
+                <span className="font-medium text-[#F8F9FA]">Authentication → Users</span> and sign
                 up again.
               </p>
             </div>
@@ -198,14 +198,14 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
                 setStatus('idle');
                 setSubmittedOnce(false);
               }}
-              className="inline-flex min-h-[42px] flex-1 items-center justify-center rounded-lg border border-[#E8D5B5]/25 px-4 text-xs font-medium text-[#F4EFE6] transition-colors hover:border-[#D4AF6A]/45 hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] cursor-pointer"
+              className="inline-flex h-10 flex-1 items-center justify-center rounded-md border border-white/[0.14] bg-[#0B1122] px-4 text-[13px] font-medium text-[#F8F9FA] hover:bg-white/[0.06] cursor-pointer"
             >
               Back to Sign Up
             </button>
             <button
               type="button"
               onClick={() => onNavigate('/login')}
-              className="inline-flex min-h-[42px] flex-1 items-center justify-center rounded-lg bg-[#D4AF6A] px-4 text-xs font-semibold text-[#070B16] transition-colors hover:bg-[#E2BF7D] focus-visible:outline-2 focus-visible:outline-[#F8F3EA] cursor-pointer"
+              className="inline-flex h-10 flex-1 items-center justify-center rounded-md bg-[#D4AF6A] px-4 text-[13px] font-medium text-[#070B16] hover:bg-[#E0BF7E] cursor-pointer"
             >
               Continue to Sign In
             </button>
@@ -216,7 +216,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
           {((!isSupabaseConfigured && configError) || status === 'error') && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-lg border border-[#E57373]/40 bg-[#E57373]/10 px-3.5 py-2.5 text-xs text-[#F5B5B5]"
+              className="flex items-start gap-2.5 rounded-md border border-rose-400/30 bg-rose-500/10 px-3.5 py-2.5 text-[13px] text-rose-200"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
@@ -227,9 +227,8 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
             </div>
           )}
 
-          {/* Full Name */}
           <div>
-            <label htmlFor="signup-name" className="block text-xs font-medium text-[#EADBC2]">
+            <label htmlFor="signup-name" className="block text-[13px] font-medium text-[#F8F9FA]">
               Full name
             </label>
             <input
@@ -258,22 +257,21 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
               disabled={status === 'submitting'}
               aria-invalid={Boolean(errors.fullName)}
               aria-describedby={errors.fullName ? 'signup-name-error' : undefined}
-              className={`mt-1.5 block w-full rounded-lg border bg-[#070B16] px-3.5 py-2.5 text-sm text-[#F8F3EA] placeholder-[#65738E] transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
+              className={`mt-1.5 block w-full rounded-md border bg-[#0B1122] px-3.5 py-2.5 text-[14px] text-[#F8F9FA] placeholder:text-[#667085] transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-[#0E1529] ${
                 errors.fullName
-                  ? 'border-[#E57373]/75 focus:border-[#E57373]'
-                  : 'border-white/[0.12] focus:border-[#D4AF6A]'
+                  ? 'border-rose-400/60 focus:border-rose-400 focus:ring-rose-400/20'
+                  : 'border-white/[0.14] focus:border-[#D4AF6A]/55 focus:ring-[#D4AF6A]/25'
               }`}
             />
             {errors.fullName && (
-              <p id="signup-name-error" role="alert" className="mt-1.5 text-xs text-[#F29B9B]">
+              <p id="signup-name-error" role="alert" className="mt-1.5 text-[12px] text-rose-200">
                 {errors.fullName}
               </p>
             )}
           </div>
 
-          {/* Email */}
           <div>
-            <label htmlFor="signup-email" className="block text-xs font-medium text-[#EADBC2]">
+            <label htmlFor="signup-email" className="block text-[13px] font-medium text-[#F8F9FA]">
               Work email address
             </label>
             <input
@@ -300,20 +298,19 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
               disabled={status === 'submitting'}
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'signup-email-error' : undefined}
-              className={`mt-1.5 block w-full rounded-lg border bg-[#070B16] px-3.5 py-2.5 text-sm text-[#F8F3EA] placeholder-[#65738E] transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 ${
+              className={`mt-1.5 block w-full rounded-md border bg-[#0B1122] px-3.5 py-2.5 text-[14px] text-[#F8F9FA] placeholder:text-[#667085] transition-colors focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:bg-[#0E1529] ${
                 errors.email
-                  ? 'border-[#E57373]/75 focus:border-[#E57373]'
-                  : 'border-white/[0.12] focus:border-[#D4AF6A]'
+                  ? 'border-rose-400/60 focus:border-rose-400 focus:ring-rose-400/20'
+                  : 'border-white/[0.14] focus:border-[#D4AF6A]/55 focus:ring-[#D4AF6A]/25'
               }`}
             />
             {errors.email && (
-              <p id="signup-email-error" role="alert" className="mt-1.5 text-xs text-[#F29B9B]">
+              <p id="signup-email-error" role="alert" className="mt-1.5 text-[12px] text-rose-200">
                 {errors.email}
               </p>
             )}
           </div>
 
-          {/* Password */}
           <PasswordInput
             id="signup-password"
             name="password"
@@ -346,7 +343,6 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
             disabled={status === 'submitting'}
           />
 
-          {/* Confirm Password */}
           <PasswordInput
             id="signup-confirm-password"
             name="confirmPassword"
@@ -378,11 +374,10 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
             disabled={status === 'submitting'}
           />
 
-          {/* Terms Checkbox */}
           <div className="pt-1">
             <label
               htmlFor="signup-terms"
-              className="flex items-start gap-2.5 text-xs leading-relaxed text-[#B2BDD0] cursor-pointer select-none"
+              className="flex items-start gap-2.5 text-[12.5px] leading-relaxed text-[#CBD5E1] cursor-pointer select-none"
             >
               <input
                 id="signup-terms"
@@ -407,27 +402,26 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
                 disabled={status === 'submitting'}
                 aria-invalid={Boolean(errors.terms)}
                 aria-describedby={errors.terms ? 'signup-terms-error' : undefined}
-                className="mt-0.5 h-4 w-4 shrink-0 rounded border border-white/25 bg-[#070B16] accent-[#D4AF6A] focus-visible:outline-2 focus-visible:outline-[#D4AF6A]"
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/[0.14] accent-[#D4AF6A]"
               />
               <span>
                 I agree to the{' '}
-                <span className="font-medium text-[#EADBC2]">Terms &amp; Conditions</span> and{' '}
-                <span className="font-medium text-[#EADBC2]">Privacy Standards</span> for BRIEFORA AI
+                <span className="font-medium text-[#F8F9FA]">Terms &amp; Conditions</span> and{' '}
+                <span className="font-medium text-[#F8F9FA]">Privacy Standards</span> for Briefora AI
                 workspaces.
               </span>
             </label>
             {errors.terms && (
-              <p id="signup-terms-error" role="alert" className="mt-1.5 text-xs text-[#F29B9B]">
+              <p id="signup-terms-error" role="alert" className="mt-1.5 text-[12px] text-rose-200">
                 {errors.terms}
               </p>
             )}
           </div>
 
-          {/* Submit */}
           <button
             type="submit"
             disabled={status === 'submitting'}
-            className="mt-2 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-lg bg-[#D4AF6A] px-5 text-sm font-semibold text-[#070B16] transition-all duration-150 hover:bg-[#E2BF7D] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F8F3EA] disabled:cursor-not-allowed disabled:opacity-75 cursor-pointer"
+            className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#D4AF6A] px-5 text-[14px] font-medium text-[#070B16] transition-colors hover:bg-[#E0BF7E] disabled:cursor-not-allowed disabled:opacity-65 cursor-pointer"
           >
             {status === 'submitting' ? (
               <>

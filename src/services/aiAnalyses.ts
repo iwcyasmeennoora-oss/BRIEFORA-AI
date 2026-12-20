@@ -533,20 +533,32 @@ export async function generateAiBriefAnalysis(
       };
     }
 
-    const response = await fetch('/api/analyses/generate', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${session.access_token}`,
-      },
-      body: JSON.stringify({ requestId }),
-    });
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 45_000);
 
-    const payload = (await response.json().catch(() => null)) as {
-      analysis?: PersistedAiAnalysis;
-      warning?: string;
-      error?: string;
-    } | null;
+    let response: Response;
+    try {
+      response = await fetch('/api/analyses/generate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ requestId }),
+        signal: controller.signal,
+      });
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
+
+    const contentType = response.headers.get('content-type') || '';
+    const payload = contentType.includes('application/json')
+      ? ((await response.json().catch(() => null)) as {
+          analysis?: PersistedAiAnalysis;
+          warning?: string;
+          error?: string;
+        } | null)
+      : null;
 
     if (!response.ok || !payload?.analysis) {
       return {
@@ -565,13 +577,29 @@ export async function generateAiBriefAnalysis(
       error: null,
     };
   } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      return {
+        analysis: null,
+        warning: null,
+        error:
+          'The AI analysis request timed out before finishing. No incomplete records were saved — please try again.',
+      };
+    }
+
+    const rawMessage = err instanceof Error ? err.message : '';
+    if (/failed to fetch|networkerror|load failed/i.test(rawMessage)) {
+      return {
+        analysis: null,
+        warning: null,
+        error:
+          'Could not receive a response from /api/analyses/generate (connection interrupted or timed out). No incomplete records were saved — please try again.',
+      };
+    }
+
     return {
       analysis: null,
       warning: null,
-      error:
-        err instanceof Error
-          ? err.message
-          : 'Network error while generating AI analysis. Please try again.',
+      error: rawMessage || 'Network error while generating AI analysis. Please try again.',
     };
   }
 }

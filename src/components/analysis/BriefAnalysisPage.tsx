@@ -486,7 +486,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('/app/brief-analysis/DEMO-BRF-FIT24')}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/14 bg-[#0B1122] px-4 text-xs font-medium text-[#D6DFEE] transition-colors hover:border-[#D4AF6A]/45 hover:text-[#F8F3EA] cursor-pointer"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-white/[0.14] bg-[#0B1122] px-4 text-xs font-medium text-[#F8F9FA] transition-colors hover:border-[#D4AF6A]/55 hover:bg-white/[0.06] cursor-pointer"
           >
             <Eye className="h-3.5 w-3.5 text-[#D4AF6A]" aria-hidden="true" />
             <span>Open Sample Demo</span>
@@ -494,16 +494,16 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
         }
       >
         <div className="space-y-6">
-          <div className="flex flex-col gap-3 rounded-2xl border border-[#D4AF6A]/25 bg-[#0F172D]/70 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-xl border border-[#D4AF6A]/30 bg-[#D4AF6A]/10 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
-              <div className="text-xs leading-relaxed text-[#C6D1E4]">
-                <p className="font-medium text-[#F8F3EA]">
+              <div className="text-xs leading-relaxed text-[#CBD5E1]">
+                <p className="font-semibold text-[#F8F9FA]">
                   Server-side Gemini AI scoping connected to Supabase
                 </p>
-                <p className="mt-0.5 text-[#9AA6BC]">
+                <p className="mt-0.5 text-[#94A3B8]">
                   Every generated draft, manual edit, and version history entry is persisted to{' '}
-                  <span className="font-mono text-[#EADBC2]">public.ai_analyses</span> under your
+                  <span className="font-mono text-[#D4AF6A]">public.ai_analyses</span> under your
                   agency&apos;s row-level security policies.
                 </p>
               </div>
@@ -511,7 +511,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
             <button
               type="button"
               onClick={() => setSelectorNonce((n) => n + 1)}
-              className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-white/12 px-3 text-xs font-medium text-[#D6DFEE] hover:border-[#D4AF6A]/45 cursor-pointer"
+              className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4AF6A]/30 bg-[#0B1122] px-3 text-xs font-medium text-[#D4AF6A] transition-colors hover:border-[#D4AF6A]/55 cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Refresh</span>
@@ -519,25 +519,25 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
           </div>
 
           {selectorLoading ? (
-            <div className="rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122] p-10 text-center">
-              <Loader2 className="mx-auto h-7 w-7 animate-spin text-[#D4AF6A]" aria-hidden="true" />
-              <p className="mt-4 text-sm font-medium text-[#EADBC2]">
+            <div className="rounded-xl border border-white/[0.08] bg-[#0B1122] p-10 text-center">
+              <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#D4AF6A]" aria-hidden="true" />
+              <p className="mt-4 text-sm font-medium text-[#CBD5E1]">
                 Loading saved client requests…
               </p>
             </div>
           ) : selectorError ? (
-            <div className="rounded-2xl border border-rose-400/35 bg-[#0B1122] p-6">
+            <div className="rounded-xl border border-rose-400/30 bg-rose-500/10 p-6">
               <div className="flex items-start gap-3">
-                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-300" aria-hidden="true" />
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-200" aria-hidden="true" />
                 <div>
-                  <h2 className="font-display text-base font-medium text-[#F8F3EA]">
+                  <h2 className="font-editorial text-base font-semibold text-[#F8F9FA]">
                     Unable to load client requests
                   </h2>
                   <p className="mt-1 text-xs text-rose-200">{selectorError}</p>
                   <button
                     type="button"
                     onClick={() => setSelectorNonce((n) => n + 1)}
-                    className="mt-4 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#D4AF6A] px-4 text-xs font-semibold text-[#070B16] cursor-pointer"
+                    className="mt-4 inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#D4AF6A] px-4 text-xs font-semibold text-[#070B16] transition-colors hover:bg-[#E0BF7E] cursor-pointer"
                   >
                     <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Retry</span>
@@ -546,12 +546,12 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
               </div>
             </div>
           ) : requestSummaries.length === 0 ? (
-            <div className="rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122] p-8 text-center sm:p-12">
-              <Sparkles className="mx-auto h-8 w-8 text-[#D4AF6A]" aria-hidden="true" />
-              <h2 className="font-display mt-4 text-lg font-medium text-[#F8F3EA]">
+            <div className="rounded-xl border border-white/[0.08] bg-[#0B1122] p-8 text-center sm:p-12">
+              <Sparkles className="mx-auto h-7 w-7 text-[#D4AF6A]" aria-hidden="true" />
+              <h2 className="font-editorial mt-4 text-lg font-semibold text-[#F8F9FA]">
                 No saved client requests yet
               </h2>
-              <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#9AA6BC]">
+              <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#94A3B8]">
                 Submit a client brief through the Start Project intake wizard first, or explore the
                 static sample walkthrough in Demo Mode.
               </p>
@@ -559,7 +559,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('/start-project')}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#D4AF6A] px-5 text-xs font-semibold text-[#070B16] hover:bg-[#DFC79F] cursor-pointer"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#D4AF6A] px-5 text-xs font-semibold text-[#070B16] transition-colors hover:bg-[#E0BF7E] cursor-pointer"
                 >
                   <span>Start a Client Brief</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -567,7 +567,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('/app/brief-analysis/DEMO-BRF-FIT24')}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/14 px-5 text-xs font-medium text-[#D6DFEE] hover:border-[#D4AF6A]/45 cursor-pointer"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-white/[0.14] bg-[#0B1122] px-5 text-xs font-medium text-[#F8F9FA] transition-colors hover:border-[#D4AF6A]/55 hover:bg-white/[0.06] cursor-pointer"
                 >
                   <span>Open Sample Demo</span>
                 </button>
@@ -576,41 +576,39 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
           ) : (
             <section
               aria-label="Saved client requests available for AI analysis"
-              className="overflow-hidden rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122]"
+              className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#0B1122]"
             >
-              <div className="divide-y divide-white/[0.07]">
+              <div className="divide-y divide-white/[0.08]">
                 {requestSummaries.map(({ request, latestAnalysisVersion, latestAnalysisStatus }) => (
                   <div
                     key={request.id}
-                    className="flex flex-col gap-4 p-5 transition-colors hover:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-between sm:px-6"
+                    className="flex flex-col gap-4 p-5 transition-colors hover:bg-[#070B16] sm:flex-row sm:items-center sm:justify-between sm:px-6"
                   >
                     <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <span className="font-mono text-xs font-medium text-[#D4AF6A]">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-[#94A3B8]">
+                        <span className="font-mono font-semibold text-[#D4AF6A]">
                           {request.referenceCode}
                         </span>
-                        <span className="text-xs text-[#7F8CA6]">
-                          · {getProjectTypeLabel(request.projectType)}
-                        </span>
-                        <span className="rounded-md border border-white/10 bg-[#070B16]/70 px-2 py-0.5 text-[11px] text-[#C6D1E4]">
-                          Request: {request.status}
-                        </span>
+                        <span aria-hidden="true" className="text-[#667085]">·</span>
+                        <span>{getProjectTypeLabel(request.projectType)}</span>
+                        <span aria-hidden="true" className="text-[#667085]">·</span>
+                        <span>Request: {request.status}</span>
                       </div>
-                      <p className="truncate text-sm font-medium text-[#F8F3EA]">
+                      <p className="truncate text-sm font-semibold text-[#F8F9FA]">
                         {request.businessName}
                       </p>
-                      <p className="truncate text-xs text-[#94A3BD]">{request.whatToBuild}</p>
+                      <p className="truncate text-xs text-[#94A3B8]">{request.whatToBuild}</p>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-3 shrink-0">
                       {latestAnalysisVersion ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-md border border-[#D4AF6A]/35 bg-[#D4AF6A]/10 px-2.5 py-1 text-xs text-[#EADBC2]">
-                          <span>
+                        <span className="inline-flex items-center gap-1.5 rounded-md border border-[#D4AF6A]/30 bg-[#D4AF6A]/10 px-2.5 py-1 text-xs font-medium text-[#D4AF6A]">
+                          <span className="tabular-nums">
                             v{latestAnalysisVersion} · {latestAnalysisStatus}
                           </span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#070B16]/65 px-2.5 py-1 text-xs text-[#94A3BD]">
+                        <span className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-[#0E1529] px-2.5 py-1 text-xs text-[#94A3B8]">
                           <Clock className="h-3 w-3" aria-hidden="true" />
                           <span>No AI analysis yet</span>
                         </span>
@@ -621,7 +619,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
                         onClick={() =>
                           onNavigate(`/app/brief-analysis/${encodeURIComponent(request.id)}`)
                         }
-                        className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#D4AF6A] px-4 text-xs font-semibold text-[#070B16] transition-colors hover:bg-[#DFC79F] cursor-pointer"
+                        className="inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#D4AF6A] px-4 text-xs font-semibold text-[#070B16] transition-colors hover:bg-[#E0BF7E] cursor-pointer"
                       >
                         <span>{latestAnalysisVersion ? 'Open Analysis' : 'Analyze Brief'}</span>
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -642,9 +640,9 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
   // --------------------------------------------------------------------------
   if (!isDemoMode && dbLoading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#070B16] px-4 text-[#F4EFE6]">
-        <Loader2 className="h-7 w-7 animate-spin text-[#D4AF6A]" aria-hidden="true" />
-        <p className="mt-4 font-display text-sm font-medium text-[#EADBC2]">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#070B16] px-4 text-[#F8F9FA]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#D4AF6A]" aria-hidden="true" />
+        <p className="mt-4 font-editorial text-sm font-medium text-[#CBD5E1]">
           Loading client brief and AI analysis history…
         </p>
       </div>
@@ -653,23 +651,23 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
 
   if (!isDemoMode && (dbError || dbNotFound || !persistedRequest)) {
     return (
-      <div className="min-h-screen bg-[#070B16] px-4 py-14 text-[#F4EFE6]">
-        <div className="mx-auto max-w-2xl rounded-2xl border border-[#E8D5B5]/18 bg-[#0B1122] p-8">
+      <div className="min-h-screen bg-[#070B16] px-4 py-14 text-[#F8F9FA]">
+        <div className="mx-auto max-w-2xl rounded-xl border border-white/[0.08] bg-[#0B1122] p-8">
           <div className="flex items-start gap-4">
             <AlertCircle
               className={`mt-0.5 h-6 w-6 shrink-0 ${
-                dbError ? 'text-rose-300' : 'text-[#D4AF6A]'
+                dbError ? 'text-rose-200' : 'text-[#D4AF6A]'
               }`}
               aria-hidden="true"
             />
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4AF6A]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#94A3B8]">
                 {dbError ? 'Unable to Load Brief Analysis' : 'Client Request Unavailable'}
               </p>
-              <h1 className="font-editorial mt-1.5 text-2xl font-normal text-[#F8F3EA]">
+              <h1 className="font-editorial mt-1.5 text-2xl font-semibold tracking-tight text-[#F8F9FA]">
                 {dbError ? 'Database request failed' : 'Request not found or access restricted'}
               </h1>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#A8B4CA]">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#94A3B8]">
                 {dbError ??
                   `No client request matching "${trimmedReference}" is accessible to your agency account.`}
               </p>
@@ -680,7 +678,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
             <button
               type="button"
               onClick={() => onNavigate('/app/brief-analysis')}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/14 px-4 text-xs font-medium text-[#D6DFEE] hover:border-[#D4AF6A]/45 cursor-pointer"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-white/[0.14] bg-[#0B1122] px-4 text-xs font-medium text-[#F8F9FA] transition-colors hover:border-[#D4AF6A]/55 hover:bg-white/[0.06] cursor-pointer"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Back to All Requests</span>
@@ -690,7 +688,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
               <button
                 type="button"
                 onClick={() => setDbReloadNonce((n) => n + 1)}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#D4AF6A] px-5 text-xs font-semibold text-[#070B16] hover:bg-[#DFC79F] cursor-pointer"
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#D4AF6A] px-5 text-xs font-semibold text-[#070B16] transition-colors hover:bg-[#E0BF7E] cursor-pointer"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Retry</span>
@@ -713,12 +711,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
     : selectedAnalysis?.analysisStatus ?? 'Not Generated';
 
   return (
-    <div className="relative min-h-screen bg-[#070B16] text-[#F4EFE6]">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 h-[440px] w-[860px] rounded-full bg-[#D4AF6A]/[0.045] blur-[150px]"
-      />
-
+    <div className="relative min-h-screen bg-[#070B16] text-[#F8F9FA]">
       <BriefAnalysisHeader
         reference={displayReference}
         projectTypeLabel={originalBrief.projectTypeLabel}
@@ -746,17 +739,17 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
         {actionError && (
           <div
             role="alert"
-            className="flex items-center justify-between gap-4 rounded-xl border border-rose-400/40 bg-rose-500/[0.08] px-4 py-3 text-xs leading-relaxed text-rose-200"
+            className="flex items-center justify-between gap-4 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-xs leading-relaxed text-rose-200"
           >
             <div className="flex items-center gap-2.5">
-              <AlertCircle className="h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
+              <AlertCircle className="h-4 w-4 shrink-0 text-rose-200" aria-hidden="true" />
               <span>{actionError}</span>
             </div>
             <button
               type="button"
               onClick={() => setActionError(null)}
               aria-label="Dismiss error"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-current/70 hover:bg-white/[0.06] cursor-pointer"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-rose-200/75 hover:bg-rose-500/10 cursor-pointer"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -769,12 +762,12 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
             role="status"
             className={`flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-xs leading-relaxed ${
               (isDemoMode && demoApproved) || (!isDemoMode && selectedAnalysis)
-                ? 'border-emerald-400/35 bg-emerald-500/[0.08] text-emerald-100'
-                : 'border-[#D4AF6A]/35 bg-[#0F172D] text-[#EADBC2]'
+                ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-200'
+                : 'border-[#D4AF6A]/30 bg-[#D4AF6A]/10 text-[#D4AF6A]'
             }`}
           >
             <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{noticeMessage}</span>
             </div>
 
@@ -782,7 +775,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
               type="button"
               onClick={() => setNoticeMessage(null)}
               aria-label="Dismiss notification"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-current/70 transition-colors hover:bg-white/[0.06] hover:text-current cursor-pointer"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-current/70 transition-colors hover:bg-black/5 hover:text-current cursor-pointer"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -793,16 +786,16 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
         {!isDemoMode && analyses.length > 0 && selectedAnalysis && (
           <section
             aria-label="AI analysis version history"
-            className="rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122] p-5"
+            className="rounded-xl border border-white/[0.08] bg-[#0B1122] p-5"
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-2.5">
                 <History className="h-4 w-4 text-[#D4AF6A]" aria-hidden="true" />
                 <div>
-                  <h2 className="font-display text-sm font-medium text-[#F8F3EA]">
+                  <h2 className="font-editorial text-sm font-semibold text-[#F8F9FA]">
                     Analysis Version History ({analyses.length})
                   </h2>
-                  <p className="text-xs text-[#8E9BB3]">
+                  <p className="text-xs text-[#94A3B8]">
                     Last updated {formatDateTime(selectedAnalysis.updatedAt)} ·{' '}
                     {selectedAnalysis.isAiGenerated ? 'AI Generated' : 'Manual Draft'}
                   </p>
@@ -817,13 +810,13 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
                       key={item.id}
                       type="button"
                       onClick={() => handleSelectVersion(item)}
-                      className={`inline-flex min-h-[36px] items-center gap-2 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer ${
+                      className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer ${
                         active
-                          ? 'border-[#D4AF6A] bg-[#D4AF6A]/15 text-[#F8F3EA]'
-                          : 'border-white/10 bg-[#070B16]/70 text-[#A8B4CA] hover:border-white/25 hover:text-[#F8F3EA]'
+                          ? 'border-[#D4AF6A]/55 bg-[#D4AF6A]/10 text-[#D4AF6A]'
+                          : 'border-white/[0.08] bg-[#070B16] text-[#CBD5E1] hover:border-white/[0.14] hover:text-[#F8F9FA]'
                       }`}
                     >
-                      <span className="font-mono">v{item.version}</span>
+                      <span className="font-mono tabular-nums">v{item.version}</span>
                       <span className="text-[11px] opacity-85">· {item.analysisStatus}</span>
                     </button>
                   );
@@ -832,7 +825,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
             </div>
 
             {!isViewingLatestActiveVersion && latestAnalysis && (
-              <div className="mt-4 flex flex-col gap-2 rounded-xl border border-amber-400/25 bg-amber-500/[0.06] px-4 py-3 text-xs text-amber-100 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-4 flex flex-col gap-2 rounded-lg border border-amber-400/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 sm:flex-row sm:items-center sm:justify-between">
                 <span>
                   Viewing historical version v{selectedAnalysis.version} ({selectedAnalysis.analysisStatus}
                   ). Editing is disabled on historical versions.
@@ -840,7 +833,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSelectVersion(latestAnalysis)}
-                  className="font-semibold text-[#D4AF6A] underline underline-offset-4 hover:text-[#EADBC2] cursor-pointer"
+                  className="font-semibold text-[#D4AF6A] underline underline-offset-4 hover:text-[#E0BF7E] cursor-pointer"
                 >
                   Jump to latest (v{latestAnalysis.version})
                 </button>
@@ -858,12 +851,12 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
 
         {/* Empty State (Real Mode before first AI generation) */}
         {!isDemoMode && !displayedAnalysis ? (
-          <section className="rounded-2xl border border-[#E8D5B5]/18 bg-[#0B1122] p-8 text-center sm:p-12">
-            <Sparkles className="mx-auto h-8 w-8 text-[#D4AF6A]" aria-hidden="true" />
-            <h2 className="font-display mt-4 text-xl font-medium text-[#F8F3EA]">
+          <section className="rounded-xl border border-white/[0.08] bg-[#0B1122] p-8 text-center sm:p-12">
+            <Sparkles className="mx-auto h-7 w-7 text-[#D4AF6A]" aria-hidden="true" />
+            <h2 className="font-editorial mt-4 text-xl font-semibold text-[#F8F9FA]">
               No AI brief analysis generated yet
             </h2>
-            <p className="mx-auto mt-2 max-w-lg text-xs leading-relaxed text-[#A8B4CA]">
+            <p className="mx-auto mt-2 max-w-lg text-xs leading-relaxed text-[#94A3B8]">
               {isManagerForRequest
                 ? 'Run server-side Gemini AI analysis to extract requirements, clarification questions, assumptions, risks, complexity, and suggested delivery phases directly from this client brief.'
                 : 'Your role has read-only access to AI brief analyses. An Agency Admin or Project Manager must generate the initial scope draft.'}
@@ -876,7 +869,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
                 onClick={() => {
                   void handleGenerateAnalysis();
                 }}
-                className="mt-6 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#D4AF6A] px-6 text-xs font-semibold text-[#070B16] transition-colors hover:bg-[#DFC79F] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                className="mt-6 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#D4AF6A] px-6 text-xs font-semibold text-[#070B16] transition-colors hover:bg-[#E0BF7E] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
               >
                 {isGenerating ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -907,16 +900,16 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
               {/* Review Actions Bar */}
               <section
                 aria-labelledby="review-actions-heading"
-                className="rounded-2xl border border-[#E8D5B5]/20 bg-[#0B1122] p-6 sm:p-8"
+                className="rounded-xl border border-white/[0.08] bg-[#0B1122] p-6 sm:p-8"
               >
                 <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
                   <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4AF6A]">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#94A3B8]">
                       {isDemoMode ? 'Reviewer Decision (Demo)' : 'Analysis Review & Versioning'}
                     </p>
                     <h2
                       id="review-actions-heading"
-                      className="font-display mt-1.5 text-lg font-medium text-[#F8F3EA]"
+                      className="font-editorial mt-1.5 text-lg font-semibold text-[#F8F9FA]"
                     >
                       {isDemoMode
                         ? demoApproved
@@ -924,14 +917,14 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
                           : 'Review Actions'
                         : 'Analysis Actions'}
                     </h2>
-                    <p className="mt-1 text-xs leading-relaxed text-[#A8B4CA]">
+                    <p className="mt-1 text-xs leading-relaxed text-[#94A3B8]">
                       {isDemoMode
                         ? demoApproved
                           ? 'This scope draft is marked as approved in your current browser session only.'
                           : 'Request follow-up clarification, view the regeneration notice, or complete a demo scope approval.'
                         : !isManagerForRequest
-                          ? 'Viewing saved AI analysis under staff permissions. Only Agency Admins and Project Managers can edit or regenerate.'
-                          : 'Add clarification questions, toggle review readiness, or generate a new Gemini AI version. Formal scope approval and project conversion are handled in the next phase.'}
+                          ? 'Viewing saved AI analysis under staff permissions. Only Agency Admins and Project Managers can edit, regenerate, approve, or convert.'
+                          : 'Add clarification questions, toggle review readiness, generate a new Gemini AI version, or proceed to Scope Review for formal approval and project conversion.'}
                     </p>
                   </div>
 
@@ -940,7 +933,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
                       <button
                         type="button"
                         onClick={() => setActiveModal('clarification')}
-                        className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-white/14 bg-[#070B16]/70 px-4 text-xs font-medium text-[#F8F3EA] transition-colors hover:border-[#D4AF6A]/45 hover:bg-[#0F172D] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] cursor-pointer"
+                        className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-white/[0.14] bg-[#0B1122] px-4 text-xs font-medium text-[#F8F9FA] transition-colors hover:border-[#D4AF6A]/55 hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] cursor-pointer"
                       >
                         <MessageSquarePlus className="h-4 w-4 text-[#D4AF6A]" aria-hidden="true" />
                         <span>Request Clarification</span>
@@ -949,9 +942,9 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
                       <button
                         type="button"
                         onClick={() => setActiveModal('regenerate')}
-                        className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-white/14 bg-[#070B16]/70 px-4 text-xs font-medium text-[#D6DFEE] transition-colors hover:border-white/30 hover:text-[#F8F3EA] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] cursor-pointer"
+                        className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-white/[0.14] bg-[#0B1122] px-4 text-xs font-medium text-[#CBD5E1] transition-colors hover:border-[#D4AF6A]/55 hover:text-[#F8F9FA] focus-visible:outline-2 focus-visible:outline-[#D4AF6A] cursor-pointer"
                       >
-                        <RefreshCw className="h-4 w-4 text-[#94A3BD]" aria-hidden="true" />
+                        <RefreshCw className="h-4 w-4 text-[#94A3B8]" aria-hidden="true" />
                         <span>Regenerate Analysis</span>
                       </button>
 
@@ -959,10 +952,10 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
                         type="button"
                         disabled={demoApproved}
                         onClick={() => setActiveModal('approve')}
-                        className={`inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl px-5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF6A] ${
+                        className={`inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg px-5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF6A] ${
                           demoApproved
-                            ? 'cursor-default border border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
-                            : 'bg-[#D4AF6A] text-[#070B16] hover:bg-[#DFC79F] cursor-pointer'
+                            ? 'cursor-default border border-emerald-400/30 bg-emerald-500/10 text-emerald-200'
+                            : 'bg-[#D4AF6A] text-[#070B16] hover:bg-[#E0BF7E] cursor-pointer'
                         }`}
                       >
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
@@ -979,7 +972,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
                             setModalError(null);
                             setActiveModal('clarification');
                           }}
-                          className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-white/14 bg-[#070B16]/70 px-4 text-xs font-medium text-[#F8F3EA] transition-colors hover:border-[#D4AF6A]/45 hover:bg-[#0F172D] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                          className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-white/[0.14] bg-[#0B1122] px-4 text-xs font-medium text-[#F8F9FA] transition-colors hover:border-[#D4AF6A]/55 hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                         >
                           <MessageSquarePlus className="h-4 w-4 text-[#D4AF6A]" aria-hidden="true" />
                           <span>Request Clarification</span>
@@ -991,7 +984,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
                           onClick={() => {
                             void handleToggleReviewStatus();
                           }}
-                          className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-white/14 bg-[#070B16]/70 px-4 text-xs font-medium text-[#EADBC2] transition-colors hover:border-[#D4AF6A]/45 hover:bg-[#0F172D] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+                          className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-white/[0.14] bg-[#0B1122] px-4 text-xs font-medium text-[#F8F9FA] transition-colors hover:border-[#D4AF6A]/55 hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                         >
                           <CheckCircle2 className="h-4 w-4 text-[#D4AF6A]" aria-hidden="true" />
                           <span>
@@ -1008,7 +1001,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
                             setModalError(null);
                             setActiveModal('regenerate');
                           }}
-                          className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#D4AF6A] px-5 text-xs font-semibold text-[#070B16] transition-colors hover:bg-[#DFC79F] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                          className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-white/[0.14] bg-[#0B1122] px-4 text-xs font-medium text-[#CBD5E1] transition-colors hover:border-[#D4AF6A]/55 hover:text-[#F8F9FA] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                         >
                           <RefreshCw
                             className={`h-4 w-4 ${isGenerating ? 'animate-spin' : ''}`}
@@ -1016,6 +1009,19 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
                           />
                           <span>Regenerate Analysis</span>
                         </button>
+
+                        {persistedRequest && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              onNavigate(`/app/requests/${encodeURIComponent(persistedRequest.id)}`)
+                            }
+                            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#D4AF6A] px-5 text-xs font-semibold text-[#070B16] transition-colors hover:bg-[#E0BF7E] cursor-pointer"
+                          >
+                            <span>Review &amp; Approve Scope</span>
+                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        )}
                       </div>
                     )
                   )}
@@ -1026,7 +1032,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
         )}
 
         {/* Footer */}
-        <footer className="flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] pt-6 pb-8 text-xs text-[#7F8CA6] sm:flex-row">
+        <footer className="flex flex-col items-center justify-between gap-3 border-t border-white/[0.08] pt-6 pb-8 text-xs text-[#8F99AA] sm:flex-row">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
             <span>
@@ -1042,7 +1048,7 @@ export const BriefAnalysisPage: React.FC<BriefAnalysisPageProps> = ({
               e.preventDefault();
               onNavigate('/');
             }}
-            className="text-[#A8B4CA] transition-colors hover:text-[#F8F3EA]"
+            className="text-[#CBD5E1] transition-colors hover:text-[#F8F9FA]"
           >
             Return to Homepage
           </a>

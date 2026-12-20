@@ -13,87 +13,72 @@ export const FaqSection: React.FC = () => {
   return (
     <section
       id="faq"
-      className="border-b border-white/[0.06] bg-[#080D1B] py-20 sm:py-24 lg:py-28"
+      className="border-b border-white/[0.06] bg-[#070B16] py-20 sm:py-24 lg:py-28"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-start">
-          {/* Left Column */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-4"
-          >
-            <p className="text-xs font-medium tracking-[0.18em] text-[#D4AF6A] uppercase">
-              FAQ
-            </p>
-            <h2 className="mt-3 font-editorial text-[clamp(2.1rem,3.4vw,2.9rem)] font-medium leading-[1.1] tracking-[-0.02em] text-[#F8F3EA] text-balance">
-              Frequently asked{' '}
-              <span className="italic text-[#E8CFA0]">questions.</span>
-            </h2>
-          </motion.div>
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div className="text-center">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#D4AF6A]">
+            FAQ
+          </p>
+          <h2 className="font-editorial mt-3 text-[clamp(1.9rem,3.2vw,2.6rem)] font-medium text-[#F8F9FA]">
+            Frequently asked <span className="italic text-[#D4AF6A]">questions.</span>
+          </h2>
+        </div>
 
-          {/* Right Column: Smooth Animated Accordion */}
-          <div className="lg:col-span-8">
-            <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
-              {FAQ_ITEMS.map((item) => {
-                const isOpen = openId === item.id;
-                const panelId = `faq-panel-${item.id}`;
-                const buttonId = `faq-trigger-${item.id}`;
+        <div className="mt-12 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+          {FAQ_ITEMS.map((item) => {
+            const isOpen = openId === item.id;
+            const panelId = `faq-panel-${item.id}`;
+            const buttonId = `faq-trigger-${item.id}`;
 
-                return (
-                  <div key={item.id}>
-                    <h3>
-                      <button
-                        id={buttonId}
-                        type="button"
-                        aria-expanded={isOpen}
-                        aria-controls={panelId}
-                        onClick={() => toggleItem(item.id)}
-                        className="flex min-h-[64px] w-full items-center justify-between gap-6 py-5 text-left transition-colors hover:text-[#EADBC2] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#D4AF6A] cursor-pointer"
-                      >
-                        <span
-                          className={`font-display text-base font-medium sm:text-[17px] ${
-                            isOpen ? 'text-[#F8F3EA]' : 'text-[#DCE4F0]'
-                          }`}
-                        >
-                          {item.question}
-                        </span>
-                        <span
-                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition-colors duration-200 ${
-                            isOpen
-                              ? 'border-[#D4AF6A]/45 bg-[#D4AF6A]/12 text-[#D4AF6A]'
-                              : 'border-white/[0.1] bg-[#0A1022] text-[#8E9BB3]'
-                          }`}
-                          aria-hidden="true"
-                        >
-                          {isOpen ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                        </span>
-                      </button>
-                    </h3>
+            return (
+              <div key={item.id}>
+                <h3>
+                  <button
+                    id={buttonId}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => toggleItem(item.id)}
+                    className="flex min-h-[64px] w-full items-center justify-between gap-6 py-5 text-left transition-colors hover:text-[#D4AF6A] cursor-pointer"
+                  >
+                    <span className="font-sans text-[15.5px] font-medium text-[#F8F9FA] sm:text-[16.5px]">
+                      {item.question}
+                    </span>
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                        isOpen
+                          ? 'border-[#D4AF6A]/45 bg-[#D4AF6A]/10 text-[#D4AF6A]'
+                          : 'border-white/[0.12] bg-[#0B1122] text-[#8F99AA]'
+                      }`}
+                      aria-hidden="true"
+                    >
+                      {isOpen ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                    </span>
+                  </button>
+                </h3>
 
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          id={panelId}
-                          role="region"
-                          aria-labelledby={buttonId}
-                          initial={{ opacity: 0, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                          className="pb-6 pr-12 text-sm leading-relaxed text-[#A8B4CA] sm:text-base"
-                        >
-                          {item.answer}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={buttonId}
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pb-6 pr-2 text-[14.5px] leading-relaxed text-[#8F99AA] sm:pr-10">
+                        {item.answer}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

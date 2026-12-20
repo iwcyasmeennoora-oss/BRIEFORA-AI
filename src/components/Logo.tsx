@@ -6,49 +6,51 @@ interface LogoProps {
 
 export const Logo: React.FC<LogoProps> = ({ className = '' }) => {
   return (
-    <span className={`inline-flex items-center gap-2.5 select-none whitespace-nowrap shrink-0 ${className}`}>
+    <span
+      className={`inline-flex items-center gap-2.5 select-none whitespace-nowrap shrink-0 ${className}`}
+    >
       <svg
-        width="28"
-        height="28"
-        viewBox="0 0 28 28"
+        width="26"
+        height="26"
+        viewBox="0 0 26 26"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         className="shrink-0"
       >
         <rect
-          x="1"
-          y="1"
-          width="26"
-          height="26"
-          rx="7"
-          fill="#0E172E"
+          x="0.75"
+          y="0.75"
+          width="24.5"
+          height="24.5"
+          rx="5.5"
+          fill="#0B1122"
           stroke="#D4AF6A"
-          strokeOpacity="0.45"
           strokeWidth="1.2"
         />
         <path
-          d="M8.5 8.5H15.2C17.1 8.5 18.4 9.55 18.4 11.2C18.4 12.35 17.65 13.25 16.55 13.6C17.95 13.95 18.9 14.95 18.9 16.45C18.9 18.3 17.45 19.5 15.35 19.5H8.5V8.5Z"
-          stroke="#E8D5B5"
-          strokeWidth="1.5"
+          d="M7.5 7.25H13.4C15.2 7.25 16.35 8.2 16.35 9.7C16.35 10.75 15.65 11.55 14.6 11.9C15.95 12.22 16.85 13.15 16.85 14.55C16.85 16.25 15.5 17.35 13.55 17.35H7.5V7.25Z"
+          stroke="#D4AF6A"
+          strokeWidth="1.35"
           strokeLinejoin="round"
         />
         <path
-          d="M11.7 13.85H14.95"
+          d="M10.4 12.1H13.2"
           stroke="#D4AF6A"
-          strokeWidth="1.5"
+          strokeOpacity="0.85"
+          strokeWidth="1.3"
           strokeLinecap="round"
         />
         <path
-          d="M20.5 8.5V19.5"
-          stroke="#D4AF6A"
-          strokeWidth="1.4"
+          d="M18.9 7.25V17.35"
+          stroke="#F8F9FA"
+          strokeOpacity="0.8"
+          strokeWidth="1.3"
           strokeLinecap="round"
-          strokeOpacity="0.85"
         />
       </svg>
-      <span className="font-display text-[17px] font-semibold tracking-[0.04em] text-[#F8F3EA]">
-        BRIEFORA <span className="text-[#D4AF6A] font-medium">AI</span>
+      <span className="font-sans text-[14.5px] font-semibold tracking-[0.06em] text-[#F8F9FA]">
+        BRIEFORA <span className="font-medium text-[#D4AF6A]">AI</span>
       </span>
     </span>
   );

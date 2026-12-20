@@ -149,14 +149,14 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         openRequestsCount={openRequestsCount}
         onNavigate={onNavigate}
       >
-        <div className="rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122] p-8 text-center">
-          <p className="text-sm text-[#C6D1E4]">
+        <div className="rounded-xl border border-white/[0.08] bg-[#0B1122] p-8 text-center">
+          <p className="text-sm text-[#CBD5E1]">
             The requested project workspace does not exist in the current session.
           </p>
           <button
             type="button"
             onClick={() => onNavigate('/app/projects')}
-            className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#D4AF6A] px-5 text-xs font-semibold text-[#070B16]"
+            className="mt-5 inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#D4AF6A] px-5 text-xs font-medium text-[#070B16] transition-colors hover:bg-[#E0BF7E] cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back to Projects</span>
@@ -183,13 +183,13 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
       openRequestsCount={openRequestsCount}
       onNavigate={onNavigate}
       headerActions={
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <ProjectHealthBadge health={project.health} />
 
           <button
             type="button"
             onClick={() => onNavigate('/app/projects')}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-white/12 px-3.5 text-xs font-medium text-[#D6DFEE] hover:border-white/25"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-white/[0.14] bg-[#0B1122] px-3.5 text-xs font-medium text-[#F8F9FA] transition-colors hover:bg-white/[0.06] cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>All Projects</span>
@@ -202,7 +202,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
               setDefaultTaskStatus('To Do');
               setTaskModalOpen(true);
             }}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#D4AF6A] px-4 text-xs font-semibold text-[#070B16] hover:bg-[#DFC79F]"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#D4AF6A] px-4 text-xs font-medium text-[#070B16] transition-colors hover:bg-[#E0BF7E] cursor-pointer"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>New Task</span>
@@ -210,11 +210,11 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         </div>
       }
     >
-      <div className="space-y-8">
+      <div className="space-y-6">
         {sessionBanner && (
           <div
             role="status"
-            className="flex items-center justify-between gap-4 rounded-xl border border-[#D4AF6A]/35 bg-[#0F172D] px-4 py-3 text-xs text-[#EADBC2]"
+            className="flex items-center justify-between gap-4 rounded-lg border border-[#D4AF6A]/30 bg-[#D4AF6A]/10 px-4 py-3 text-xs text-[#D4AF6A]"
           >
             <div className="flex items-center gap-2.5">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-[#D4AF6A]" aria-hidden="true" />
@@ -224,7 +224,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
               type="button"
               onClick={() => setSessionBanner(null)}
               aria-label="Dismiss notification"
-              className="text-[#A8B4CA] hover:text-[#F8F3EA]"
+              className="text-[#CBD5E1] hover:text-[#F8F9FA] cursor-pointer"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -234,21 +234,21 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         {/* 1. PROJECT OVERVIEW */}
         <section
           aria-labelledby="project-overview-heading"
-          className="rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122] p-6 sm:p-7"
+          className="rounded-xl border border-white/[0.08] bg-[#0B1122] p-6 sm:p-7"
         >
-          <div className="flex flex-col gap-4 border-b border-white/[0.07] pb-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2
                 id="project-overview-heading"
-                className="font-display text-lg font-medium text-[#F8F3EA]"
+                className="font-editorial text-lg font-semibold text-[#F8F9FA]"
               >
                 Project Overview
               </h2>
-              <p className="mt-1 text-sm leading-relaxed text-[#C6D1E4]">{project.objective}</p>
+              <p className="mt-1 text-sm leading-relaxed text-[#CBD5E1]">{project.objective}</p>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <label htmlFor="project-health-select" className="text-xs text-[#8E9BB3]">
+              <label htmlFor="project-health-select" className="text-xs font-medium text-[#94A3B8]">
                 Health:
               </label>
               <select
@@ -260,7 +260,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                   });
                   setSessionBanner('Project health updated in current session.');
                 }}
-                className="min-h-[38px] rounded-lg border border-white/12 bg-[#070B16]/85 px-3 text-xs font-medium text-[#F8F3EA] focus:border-[#D4AF6A]/65 focus:outline-none"
+                className="min-h-[38px] rounded-lg border border-white/[0.14] bg-[#0B1122] px-3 text-xs font-medium text-[#F8F9FA] focus:border-[#D4AF6A]/55 focus:outline-none"
               >
                 <option value="On Track">On Track</option>
                 <option value="At Risk">At Risk</option>
@@ -272,27 +272,27 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
 
           <dl className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <dt className="text-xs text-[#7F8CA6]">Project Owner</dt>
-              <dd className="mt-1 text-sm font-medium text-[#F8F3EA]">
+              <dt className="text-xs text-[#8F99AA]">Project Owner</dt>
+              <dd className="mt-1 text-sm font-medium text-[#F8F9FA]">
                 {owner ? `${owner.name} · ${owner.role}` : 'Unassigned'}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-[#7F8CA6]">Current Phase</dt>
-              <dd className="mt-1 text-sm text-[#EADBC2]">{project.currentPhase}</dd>
+              <dt className="text-xs text-[#8F99AA]">Current Phase</dt>
+              <dd className="mt-1 text-sm font-medium text-[#D4AF6A]">{project.currentPhase}</dd>
             </div>
             <div>
-              <dt className="text-xs text-[#7F8CA6]">Start Date</dt>
-              <dd className="mt-1 font-mono text-xs text-[#D6DFEE]">{project.startDate}</dd>
+              <dt className="text-xs text-[#8F99AA]">Start Date</dt>
+              <dd className="mt-1 font-mono text-xs text-[#CBD5E1] tabular-nums">{project.startDate}</dd>
             </div>
             <div>
-              <dt className="text-xs text-[#7F8CA6]">Target Date</dt>
-              <dd className="mt-1 font-mono text-xs text-[#D6DFEE]">{project.targetDate}</dd>
+              <dt className="text-xs text-[#8F99AA]">Target Date</dt>
+              <dd className="mt-1 font-mono text-xs text-[#CBD5E1] tabular-nums">{project.targetDate}</dd>
             </div>
           </dl>
 
           {/* Latest Update */}
-          <div className="mt-5 rounded-xl border border-white/[0.08] bg-[#070B16]/65 p-4">
+          <div className="mt-5 rounded-lg border border-white/[0.08] bg-[#070B16] p-4">
             <div className="flex items-center justify-between gap-4">
               <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#D4AF6A]">
                 Latest Update
@@ -304,7 +304,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                     setUpdateDraft(project.latestUpdate);
                     setEditingUpdateNote(true);
                   }}
-                  className="inline-flex items-center gap-1 text-xs text-[#A8B4CA] hover:text-[#F8F3EA]"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#94A3B8] hover:text-[#F8F9FA] cursor-pointer"
                 >
                   <Pencil className="h-3 w-3" aria-hidden="true" />
                   <span>Edit update</span>
@@ -319,13 +319,13 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                   value={updateDraft}
                   onChange={(e) => setUpdateDraft(e.target.value)}
                   aria-label="Latest project update"
-                  className="min-h-[40px] flex-1 rounded-lg border border-white/12 bg-[#0B1122] px-3 text-sm text-[#F8F3EA] focus:border-[#D4AF6A]/65 focus:outline-none"
+                  className="min-h-[40px] flex-1 rounded-lg border border-white/[0.14] bg-[#0B1122] px-3 text-sm text-[#F8F9FA] focus:border-[#D4AF6A]/55 focus:outline-none"
                 />
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setEditingUpdateNote(false)}
-                    className="min-h-[40px] rounded-lg border border-white/12 px-3 text-xs text-[#D6DFEE]"
+                    className="min-h-[40px] rounded-lg border border-white/[0.14] bg-[#0B1122] px-3 text-xs font-medium text-[#F8F9FA] hover:bg-white/[0.06] cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -340,14 +340,14 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                       }
                       setEditingUpdateNote(false);
                     }}
-                    className="min-h-[40px] rounded-lg bg-[#D4AF6A] px-3.5 text-xs font-semibold text-[#070B16]"
+                    className="min-h-[40px] rounded-lg bg-[#D4AF6A] px-3.5 text-xs font-medium text-[#070B16] hover:bg-[#E0BF7E] cursor-pointer"
                   >
                     Save
                   </button>
                 </div>
               </div>
             ) : (
-              <p className="mt-1.5 text-sm text-[#E9E2D4]">{project.latestUpdate}</p>
+              <p className="mt-1.5 text-sm text-[#CBD5E1]">{project.latestUpdate}</p>
             )}
           </div>
         </section>
@@ -355,17 +355,17 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         {/* 2. MILESTONES */}
         <section
           aria-labelledby="milestones-heading"
-          className="rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122] p-6 sm:p-7"
+          className="rounded-xl border border-white/[0.08] bg-[#0B1122] p-6 sm:p-7"
         >
-          <div className="flex flex-col gap-4 border-b border-white/[0.07] pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2
                 id="milestones-heading"
-                className="font-display text-lg font-medium text-[#F8F3EA]"
+                className="font-editorial text-lg font-semibold text-[#F8F9FA]"
               >
                 Milestones ({project.milestones.length})
               </h2>
-              <p className="mt-0.5 text-xs text-[#7F8CA6]">
+              <p className="mt-0.5 text-xs text-[#8F99AA]">
                 Manage target dates, delivery status, and client-visible flags
               </p>
             </div>
@@ -376,17 +376,17 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                 setEditingMilestone(null);
                 setMilestoneModalOpen(true);
               }}
-              className="inline-flex min-h-[40px] w-fit items-center gap-1.5 rounded-xl border border-[#D4AF6A]/45 bg-[#0F172D] px-3.5 text-xs font-medium text-[#EADBC2] hover:border-[#D4AF6A]"
+              className="inline-flex min-h-[38px] w-fit items-center gap-1.5 rounded-lg border border-[#D4AF6A]/30 bg-[#D4AF6A]/10 px-3.5 text-xs font-medium text-[#D4AF6A] transition-colors hover:bg-[#DFE7EF] cursor-pointer"
             >
-              <Plus className="h-3.5 w-3.5 text-[#D4AF6A]" aria-hidden="true" />
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Add Milestone</span>
             </button>
           </div>
 
           {project.milestones.length === 0 ? (
-            <p className="mt-4 text-xs text-[#7F8CA6]">No milestones added yet.</p>
+            <p className="mt-4 text-xs text-[#8F99AA]">No milestones added yet.</p>
           ) : (
-            <ul className="divide-y divide-white/[0.06]">
+            <ul className="divide-y divide-white/[0.08]">
               {project.milestones.map((ms) => (
                 <li
                   key={ms.id}
@@ -394,10 +394,10 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <p className="text-sm font-medium text-[#F8F3EA]">{ms.title}</p>
+                      <p className="text-sm font-medium text-[#F8F9FA]">{ms.title}</p>
                       <MilestoneStatusBadge status={ms.status} />
                     </div>
-                    <p className="mt-1 font-mono text-xs text-[#8E9BB3]">
+                    <p className="mt-1 font-mono text-xs text-[#8F99AA] tabular-nums">
                       Target: {ms.targetDate}
                     </p>
                   </div>
@@ -410,10 +410,10 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                         setSessionBanner('Milestone visibility toggled for this session.');
                       }}
                       aria-pressed={ms.clientVisible}
-                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 text-xs transition-colors ${
+                      className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors cursor-pointer ${
                         ms.clientVisible
-                          ? 'border-[#D4AF6A]/40 bg-[#D4AF6A]/10 text-[#EADBC2]'
-                          : 'border-white/10 bg-[#070B16]/60 text-[#8E9BB3]'
+                          ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-200'
+                          : 'border-white/[0.08] bg-[#0E1529] text-[#94A3B8]'
                       }`}
                     >
                       {ms.clientVisible ? (
@@ -440,7 +440,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                         );
                         setSessionBanner('Milestone status updated in session.');
                       }}
-                      className="min-h-[36px] rounded-lg border border-white/12 bg-[#070B16]/85 px-2.5 text-xs text-[#F8F3EA] focus:border-[#D4AF6A]/65 focus:outline-none"
+                      className="min-h-[34px] rounded-lg border border-white/[0.14] bg-[#0B1122] px-2.5 text-xs text-[#F8F9FA] focus:border-[#D4AF6A]/55 focus:outline-none"
                     >
                       <option value="Planned">Planned</option>
                       <option value="In Progress">In Progress</option>
@@ -455,7 +455,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                         setMilestoneModalOpen(true);
                       }}
                       aria-label={`Edit ${ms.title}`}
-                      className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-white/10 px-3 text-xs text-[#D6DFEE] hover:border-[#D4AF6A]/45"
+                      className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-white/[0.14] bg-[#0B1122] px-3 text-xs font-medium text-[#F8F9FA] hover:bg-white/[0.06] cursor-pointer"
                     >
                       <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Edit</span>
@@ -470,18 +470,18 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         {/* 3. TASK BOARD (5 COLUMNS) */}
         <section
           aria-labelledby="task-board-heading"
-          className="rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122] p-6 sm:p-7"
+          className="rounded-xl border border-white/[0.08] bg-[#0B1122] p-6 sm:p-7"
         >
-          <div className="flex flex-col gap-4 border-b border-white/[0.07] pb-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-5 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h2
                 id="task-board-heading"
-                className="font-display text-lg font-medium text-[#F8F3EA]"
+                className="font-editorial text-lg font-semibold text-[#F8F9FA]"
               >
                 Task Board ({filteredTasks.length}
                 {hasActiveFilters ? ` of ${project.tasks.length}` : ''})
               </h2>
-              <p className="mt-0.5 text-xs text-[#7F8CA6]">
+              <p className="mt-0.5 text-xs text-[#8F99AA]">
                 Five-stage delivery board · Click any task to edit details or post comments
               </p>
             </div>
@@ -492,7 +492,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                 aria-label="Filter tasks by owner"
                 value={ownerFilter}
                 onChange={(e) => setOwnerFilter(e.target.value)}
-                className="min-h-[38px] rounded-lg border border-white/12 bg-[#070B16]/85 px-3 text-xs text-[#F8F3EA]"
+                className="min-h-[36px] rounded-lg border border-white/[0.14] bg-[#0B1122] px-3 text-xs text-[#F8F9FA]"
               >
                 <option value="All">All Owners</option>
                 {teamMembers.map((m) => (
@@ -507,7 +507,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                 aria-label="Filter tasks by priority"
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value as 'All' | TaskPriority)}
-                className="min-h-[38px] rounded-lg border border-white/12 bg-[#070B16]/85 px-3 text-xs text-[#F8F3EA]"
+                className="min-h-[36px] rounded-lg border border-white/[0.14] bg-[#0B1122] px-3 text-xs text-[#F8F9FA]"
               >
                 <option value="All">All Priorities</option>
                 <option value="High">High Priority</option>
@@ -520,7 +520,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                 aria-label="Filter tasks by milestone"
                 value={milestoneFilter}
                 onChange={(e) => setMilestoneFilter(e.target.value)}
-                className="min-h-[38px] max-w-[200px] rounded-lg border border-white/12 bg-[#070B16]/85 px-3 text-xs text-[#F8F3EA]"
+                className="min-h-[36px] max-w-[200px] rounded-lg border border-white/[0.14] bg-[#0B1122] px-3 text-xs text-[#F8F9FA]"
               >
                 <option value="All">All Milestones</option>
                 {project.milestones.map((ms) => (
@@ -538,7 +538,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                     setPriorityFilter('All');
                     setMilestoneFilter('All');
                   }}
-                  className="min-h-[38px] rounded-lg border border-white/10 px-3 text-xs text-[#EADBC2] hover:border-[#D4AF6A]/45"
+                  className="min-h-[36px] rounded-lg border border-white/[0.14] bg-[#0B1122] px-3 text-xs font-medium text-[#D4AF6A] hover:bg-white/[0.06] cursor-pointer"
                 >
                   Clear Filters
                 </button>
@@ -551,7 +551,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                   setDefaultTaskStatus('To Do');
                   setTaskModalOpen(true);
                 }}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#D4AF6A] px-3.5 text-xs font-semibold text-[#070B16] hover:bg-[#DFC79F]"
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#D4AF6A] px-3.5 text-xs font-medium text-[#070B16] hover:bg-[#E0BF7E] cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Add Task</span>
@@ -566,14 +566,14 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
               return (
                 <div
                   key={column}
-                  className="flex flex-col rounded-xl border border-white/[0.08] bg-[#070B16]/60 p-3.5"
+                  className="flex flex-col rounded-xl border border-white/[0.08] bg-[#0E1529] p-3"
                 >
-                  <div className="mb-3 flex items-center justify-between gap-2 border-b border-white/[0.06] pb-2.5">
-                    <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-[#F8F3EA]">
+                  <div className="mb-3 flex items-center justify-between gap-2 border-b border-white/[0.08] pb-2.5 px-0.5">
+                    <h3 className="font-editorial text-xs font-semibold uppercase tracking-wider text-[#F8F9FA]">
                       {column}
                     </h3>
                     <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-xs text-[#D4AF6A]">
+                      <span className="rounded bg-white/[0.08] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#D4AF6A] tabular-nums">
                         {columnTasks.length}
                       </span>
                       <button
@@ -584,7 +584,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                           setTaskModalOpen(true);
                         }}
                         aria-label={`Create task in ${column}`}
-                        className="inline-flex h-6 w-6 items-center justify-center rounded border border-white/10 text-[#94A3BD] hover:border-[#D4AF6A]/45 hover:text-[#F8F3EA]"
+                        className="inline-flex h-6 w-6 items-center justify-center rounded border border-white/[0.14] bg-[#0B1122] text-[#94A3B8] hover:border-[#D4AF6A]/55 hover:text-[#D4AF6A] cursor-pointer"
                       >
                         <Plus className="h-3 w-3" aria-hidden="true" />
                       </button>
@@ -593,7 +593,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
 
                   <div className="space-y-3">
                     {columnTasks.length === 0 ? (
-                      <p className="py-4 text-center text-[11px] text-[#66748F]">No tasks</p>
+                      <p className="py-4 text-center text-[11px] text-[#8F99AA]">No tasks</p>
                     ) : (
                       columnTasks.map((task) => {
                         const assignee = getMember(task.assigneeId);
@@ -604,7 +604,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                         return (
                           <article
                             key={task.id}
-                            className="rounded-xl border border-white/[0.08] bg-[#0B1122] p-3.5 transition-colors hover:border-[#D4AF6A]/40"
+                            className="rounded-lg border border-white/[0.08] bg-[#0B1122] p-3.5 transition-colors hover:border-[#D4AF6A]/30"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <TaskPriorityBadge priority={task.priority} />
@@ -616,7 +616,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                                   setTaskModalOpen(true);
                                 }}
                                 aria-label={`Edit task ${task.title}`}
-                                className="inline-flex h-7 w-7 items-center justify-center rounded text-[#8E9BB3] hover:bg-white/[0.05] hover:text-[#F8F3EA]"
+                                className="inline-flex h-7 w-7 items-center justify-center rounded text-[#8F99AA] hover:bg-white/[0.06] hover:text-[#F8F9FA] cursor-pointer"
                               >
                                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -628,23 +628,23 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                                 setEditingTaskId(task.id);
                                 setTaskModalOpen(true);
                               }}
-                              className="mt-2 block w-full text-left"
+                              className="mt-2 block w-full text-left cursor-pointer"
                             >
-                              <h4 className="text-sm font-medium leading-snug text-[#F8F3EA] hover:text-[#EADBC2]">
+                              <h4 className="text-sm font-medium leading-snug text-[#F8F9FA] hover:text-[#D4AF6A]">
                                 {task.title}
                               </h4>
                               {msTitle && (
-                                <p className="mt-1 truncate text-[11px] text-[#7F8CA6]">
+                                <p className="mt-1 truncate text-[11px] text-[#8F99AA]">
                                   {msTitle}
                                 </p>
                               )}
                             </button>
 
-                            <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-[#94A3BD]">
+                            <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-[#94A3B8]">
                               <span>{assignee?.name ?? 'Unassigned'}</span>
                               <span
-                                className={`font-mono ${
-                                  isOverdue ? 'text-amber-300' : 'text-[#8E9BB3]'
+                                className={`font-mono tabular-nums ${
+                                  isOverdue ? 'font-medium text-amber-200' : 'text-[#8F99AA]'
                                 }`}
                               >
                                 {task.dueDate || 'No date'}
@@ -652,7 +652,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                             </div>
 
                             {/* Quick Status & Priority Controls */}
-                            <div className="mt-3 grid grid-cols-2 gap-1.5 border-t border-white/[0.06] pt-2.5">
+                            <div className="mt-3 grid grid-cols-2 gap-1.5 border-t border-white/[0.08] pt-2.5">
                               <select
                                 aria-label={`Move ${task.title} status`}
                                 value={task.status}
@@ -666,7 +666,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                                     `Task "${task.title}" moved to ${e.target.value}.`
                                   );
                                 }}
-                                className="min-h-[30px] rounded border border-white/10 bg-[#070B16] px-1.5 text-[11px] text-[#D6DFEE] focus:border-[#D4AF6A]/60 focus:outline-none"
+                                className="min-h-[30px] rounded border border-white/[0.14] bg-[#0B1122] px-1.5 text-[11px] text-[#F8F9FA] focus:border-[#D4AF6A]/55 focus:outline-none"
                               >
                                 {TASK_COLUMNS.map((c) => (
                                   <option key={c} value={c}>
@@ -688,7 +688,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                                     `Task "${task.title}" priority set to ${e.target.value}.`
                                   );
                                 }}
-                                className="min-h-[30px] rounded border border-white/10 bg-[#070B16] px-1.5 text-[11px] text-[#D6DFEE] focus:border-[#D4AF6A]/60 focus:outline-none"
+                                className="min-h-[30px] rounded border border-white/[0.14] bg-[#0B1122] px-1.5 text-[11px] text-[#F8F9FA] focus:border-[#D4AF6A]/55 focus:outline-none"
                               >
                                 <option value="Low">Low</option>
                                 <option value="Medium">Medium</option>
@@ -697,9 +697,9 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                             </div>
 
                             {task.comments.length > 0 && (
-                              <div className="mt-2 flex items-center gap-1 text-[11px] text-[#8E9BB3]">
+                              <div className="mt-2 flex items-center gap-1 text-[11px] text-[#94A3B8]">
                                 <MessageSquare className="h-3 w-3 text-[#D4AF6A]" aria-hidden="true" />
-                                <span>{task.comments.length} comment(s)</span>
+                                <span className="tabular-nums">{task.comments.length} comment(s)</span>
                               </div>
                             )}
                           </article>
@@ -716,17 +716,17 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         {/* 4. CLIENT PORTAL UPDATES (PUBLISH / DRAFT) */}
         <section
           aria-labelledby="client-updates-heading"
-          className="rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122] p-6 sm:p-7"
+          className="rounded-xl border border-white/[0.08] bg-[#0B1122] p-6 sm:p-7"
         >
-          <div className="flex flex-col gap-4 border-b border-white/[0.07] pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2
                 id="client-updates-heading"
-                className="font-display text-lg font-medium text-[#F8F3EA]"
+                className="font-editorial text-lg font-semibold text-[#F8F9FA]"
               >
                 Client Portal Updates ({project.updates.length})
               </h2>
-              <p className="mt-0.5 text-xs text-[#7F8CA6]">
+              <p className="mt-0.5 text-xs text-[#8F99AA]">
                 Only updates marked Published appear inside the Client Portal (/portal)
               </p>
             </div>
@@ -737,7 +737,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                 onClick={() =>
                   onNavigate(`/portal/projects/${encodeURIComponent(project.id)}`)
                 }
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-white/12 px-3.5 text-xs font-medium text-[#D6DFEE] hover:border-[#D4AF6A]/45"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-white/[0.14] bg-[#0B1122] px-3.5 text-xs font-medium text-[#F8F9FA] hover:bg-white/[0.06] cursor-pointer"
               >
                 <Eye className="h-3.5 w-3.5 text-[#D4AF6A]" aria-hidden="true" />
                 <span>View Client Portal</span>
@@ -746,9 +746,9 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
               <button
                 type="button"
                 onClick={() => setUpdateComposerOpen((prev) => !prev)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#D4AF6A]/45 bg-[#0F172D] px-3.5 text-xs font-medium text-[#EADBC2] hover:border-[#D4AF6A]"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4AF6A]/30 bg-[#D4AF6A]/10 px-3.5 text-xs font-medium text-[#D4AF6A] hover:bg-[#DFE7EF] cursor-pointer"
               >
-                <Megaphone className="h-3.5 w-3.5 text-[#D4AF6A]" aria-hidden="true" />
+                <Megaphone className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{updateComposerOpen ? 'Close Composer' : 'Publish Client Update'}</span>
               </button>
             </div>
@@ -774,12 +774,12 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                     : 'Draft update saved internally (hidden from client portal).'
                 );
               }}
-              className="mt-5 space-y-4 rounded-xl border border-[#D4AF6A]/25 bg-[#070B16]/75 p-5"
+              className="mt-5 space-y-4 rounded-xl border border-white/[0.08] bg-[#070B16] p-5"
             >
               <div>
                 <label
                   htmlFor="agency-update-title"
-                  className="mb-1.5 block text-xs font-medium text-[#E5DEC9]"
+                  className="mb-1.5 block text-xs font-medium text-[#F8F9FA]"
                 >
                   Update headline
                 </label>
@@ -790,14 +790,14 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                   value={newUpdateTitle}
                   onChange={(e) => setNewUpdateTitle(e.target.value)}
                   placeholder="e.g. Phase 02 Staging Walkthrough Ready"
-                  className="min-h-[42px] w-full rounded-xl border border-white/12 bg-[#0B1122] px-3.5 text-sm text-[#F8F3EA] placeholder:text-[#66748F] focus:border-[#D4AF6A]/65 focus:outline-none"
+                  className="min-h-[40px] w-full rounded-lg border border-white/[0.14] bg-[#0B1122] px-3.5 text-sm text-[#F8F9FA] placeholder:text-[#667085] focus:border-[#D4AF6A]/55 focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="agency-update-message"
-                  className="mb-1.5 block text-xs font-medium text-[#E5DEC9]"
+                  className="mb-1.5 block text-xs font-medium text-[#F8F9FA]"
                 >
                   Message
                 </label>
@@ -808,12 +808,12 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                   value={newUpdateMessage}
                   onChange={(e) => setNewUpdateMessage(e.target.value)}
                   placeholder="Write a concise client-facing progress summary..."
-                  className="w-full rounded-xl border border-white/12 bg-[#0B1122] px-3.5 py-2.5 text-sm text-[#F8F3EA] placeholder:text-[#66748F] focus:border-[#D4AF6A]/65 focus:outline-none resize-y"
+                  className="w-full rounded-lg border border-white/[0.14] bg-[#0B1122] px-3.5 py-2.5 text-sm text-[#F8F9FA] placeholder:text-[#667085] focus:border-[#D4AF6A]/55 focus:outline-none resize-y"
                 />
               </div>
 
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#D6DFEE]">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#CBD5E1]">
                   <input
                     type="checkbox"
                     checked={publishImmediately}
@@ -825,7 +825,7 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
 
                 <button
                   type="submit"
-                  className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-[#D4AF6A] px-4 text-xs font-semibold text-[#070B16] hover:bg-[#DFC79F]"
+                  className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg bg-[#D4AF6A] px-4 text-xs font-medium text-[#070B16] hover:bg-[#E0BF7E] cursor-pointer"
                 >
                   <Send className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>{publishImmediately ? 'Publish Update' : 'Save Draft'}</span>
@@ -835,9 +835,9 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
           )}
 
           {project.updates.length === 0 ? (
-            <p className="mt-4 text-xs text-[#7F8CA6]">No project updates created yet.</p>
+            <p className="mt-4 text-xs text-[#8F99AA]">No project updates created yet.</p>
           ) : (
-            <ul className="mt-4 divide-y divide-white/[0.06]">
+            <ul className="mt-4 divide-y divide-white/[0.08]">
               {project.updates.map((upd) => (
                 <li
                   key={upd.id}
@@ -845,19 +845,19 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-medium text-[#F8F3EA]">{upd.title}</p>
+                      <p className="text-sm font-medium text-[#F8F9FA]">{upd.title}</p>
                       <span
                         className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                           upd.isPublished
-                            ? 'border-emerald-400/35 bg-emerald-500/10 text-emerald-200'
-                            : 'border-white/14 bg-white/[0.04] text-[#94A3BD]'
+                            ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-200'
+                            : 'border-white/[0.08] bg-[#0E1529] text-[#94A3B8]'
                         }`}
                       >
                         {upd.isPublished ? 'Published to Client' : 'Unpublished Draft'}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[#C6D1E4]">{upd.message}</p>
-                    <p className="mt-1 font-mono text-[11px] text-[#7F8CA6]">
+                    <p className="mt-1 text-xs leading-relaxed text-[#CBD5E1]">{upd.message}</p>
+                    <p className="mt-1 font-mono text-[11px] text-[#8F99AA] tabular-nums">
                       {upd.authorName} · {upd.publishedAt}
                     </p>
                   </div>
@@ -872,11 +872,11 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
                           : 'Update published to client portal for this session.'
                       );
                     }}
-                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-white/12 px-3 text-xs text-[#D6DFEE] hover:border-[#D4AF6A]/45"
+                    className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.14] bg-[#0B1122] px-3 text-xs font-medium text-[#F8F9FA] hover:bg-white/[0.06] cursor-pointer"
                   >
                     {upd.isPublished ? (
                       <>
-                        <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                        <EyeOff className="h-3.5 w-3.5 text-[#94A3B8]" aria-hidden="true" />
                         <span>Unpublish</span>
                       </>
                     ) : (
@@ -895,45 +895,45 @@ export const ProjectWorkspacePage: React.FC<ProjectWorkspacePageProps> = ({
         {/* 5. ACTIVITY TIMELINE */}
         <section
           aria-labelledby="project-activity-heading"
-          className="rounded-2xl border border-[#E8D5B5]/16 bg-[#0B1122] p-6 sm:p-7"
+          className="rounded-xl border border-white/[0.08] bg-[#0B1122] p-6 sm:p-7"
         >
-          <div className="border-b border-white/[0.07] pb-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4AF6A]">
+          <div className="border-b border-white/[0.08] pb-4">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#D4AF6A]">
               Sample &amp; Session Activity Data
             </p>
             <h2
               id="project-activity-heading"
-              className="font-display mt-1 text-lg font-medium text-[#F8F3EA]"
+              className="font-editorial mt-1 text-lg font-semibold text-[#F8F9FA]"
             >
               Activity Timeline
             </h2>
           </div>
 
           {projectActivities.length === 0 ? (
-            <p className="mt-4 text-xs text-[#7F8CA6]">
+            <p className="mt-4 text-xs text-[#8F99AA]">
               No activity recorded for this project yet. Updates appear here as you manage tasks and
               milestones in this session.
             </p>
           ) : (
-            <ol className="mt-5 space-y-5">
+            <ol className="mt-5 space-y-4">
               {projectActivities.map((event) => (
-                <li key={event.id} className="flex items-start gap-3.5">
+                <li key={event.id} className="flex items-start gap-3">
                   <span
                     aria-hidden="true"
                     className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#D4AF6A]"
                   />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-medium text-[#EADBC2]">{event.type}</span>
-                      <span className="font-mono text-[11px] text-[#7F8CA6]">
+                      <span className="text-xs font-semibold text-[#F8F9FA]">{event.type}</span>
+                      <span className="font-mono text-[11px] text-[#8F99AA] tabular-nums">
                         {event.timestamp}
                       </span>
-                      <span className="text-[11px] text-[#7F8CA6]">
+                      <span className="text-[11px] text-[#8F99AA]">
                         · {event.isSample ? 'Sample data' : 'Session event'}
                       </span>
                     </div>
-                    <p className="mt-1 text-sm text-[#C6D1E4]">{event.summary}</p>
-                    <p className="mt-0.5 text-xs text-[#7F8CA6]">Actor: {event.actor}</p>
+                    <p className="mt-1 text-sm text-[#CBD5E1]">{event.summary}</p>
+                    <p className="mt-0.5 text-xs text-[#8F99AA]">Actor: {event.actor}</p>
                   </div>
                 </li>
               ))}

@@ -23,6 +23,7 @@ import { AgencyDashboardPage } from './components/agency/AgencyDashboardPage';
 import { RequestInboxPage } from './components/agency/RequestInboxPage';
 import { RequestReviewPage } from './components/agency/RequestReviewPage';
 import { ProjectWorkspacePage } from './components/agency/ProjectWorkspacePage';
+import { ConvertedProjectViewPage } from './components/agency/ConvertedProjectViewPage';
 import {
   AgencySettingsPlaceholderPage,
   AgencyTasksPage,
@@ -39,6 +40,8 @@ import { OnboardingPage } from './components/auth/OnboardingPage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { useAgencyWorkspaceState } from './hooks/useAgencyWorkspaceState';
+import { isValidUuid } from './services/clientRequests';
+import { fetchAgencyOpenRequestsCount } from './services/projects';
 import {
   selectClientPortalProjectDetail,
   selectClientPortalProjects,
@@ -59,6 +62,8 @@ function getCurrentRoute(): RouteState {
 function AppContent() {
   const {
     user,
+    activeAgency,
+    isSupabaseConfigured,
     loading: authLoading,
     hasAgencyAccess,
     isPasswordRecovery,
@@ -67,6 +72,7 @@ function AppContent() {
   } = useAuth();
   const [route, setRoute] = useState<RouteState>(getCurrentRoute);
   const [demoOpen, setDemoOpen] = useState(false);
+  const [liveOpenRequestsCount, setLiveOpenRequestsCount] = useState<number | null>(null);
   const agency = useAgencyWorkspaceState();
 
   useEffect(() => {
@@ -86,6 +92,30 @@ function AppContent() {
 
   const normalizedPath = route.pathname.replace(/\/+$/, '') || '/';
   const fullPath = `${normalizedPath}${route.search}`;
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!isSupabaseConfigured || !hasAgencyAccess || !user) {
+      setLiveOpenRequestsCount(null);
+      return;
+    }
+
+    const loadCount = async () => {
+      const count = await fetchAgencyOpenRequestsCount(activeAgency?.agency_id ?? null);
+      if (!cancelled && typeof count === 'number') {
+        setLiveOpenRequestsCount(count);
+      }
+    };
+
+    void loadCount();
+    return () => {
+      cancelled = true;
+    };
+  }, [isSupabaseConfigured, hasAgencyAccess, user, activeAgency?.agency_id, normalizedPath]);
+
+  const effectiveOpenRequestsCount = isSupabaseConfigured
+    ? liveOpenRequestsCount ?? agency.openRequestsCount
+    : agency.openRequestsCount;
 
   useEffect(() => {
     if (isPasswordRecovery && normalizedPath !== '/reset-password') {
@@ -246,7 +276,10 @@ function AppContent() {
     } catch {
       requestId = rawId;
     }
-    const matchedRequest = agency.requests.find((r) => r.id === requestId);
+    const isDemoId = /^DEMO-BRF-/i.test(requestId) || requestId.toLowerCase() === 'demo';
+    const matchedRequest = isDemoId
+      ? agency.requests.find((r) => r.id === requestId)
+      : undefined;
 
     return (
       <ProtectedRoute
@@ -255,8 +288,9 @@ function AppContent() {
         onNavigate={navigateTo}
       >
         <RequestReviewPage
+          routeRequestId={requestId}
           request={matchedRequest}
-          openRequestsCount={agency.openRequestsCount}
+          openRequestsCount={effectiveOpenRequestsCount}
           onNavigate={navigateTo}
           onSaveAnalysis={agency.saveRequestAnalysis}
           onRequestClarification={agency.requestClarification}
@@ -279,7 +313,7 @@ function AppContent() {
         <ProjectsDirectoryPage
           projects={agency.projects}
           teamMembers={agency.teamMembers}
-          openRequestsCount={agency.openRequestsCount}
+          openRequestsCount={effectiveOpenRequestsCount}
           onNavigate={navigateTo}
         />
       </ProtectedRoute>
@@ -294,6 +328,23 @@ function AppContent() {
     } catch {
       projectId = rawId;
     }
+
+    if (isValidUuid(projectId)) {
+      return (
+        <ProtectedRoute
+          currentPath={fullPath}
+          requireAgencyAccess
+          onNavigate={navigateTo}
+        >
+          <ConvertedProjectViewPage
+            projectId={projectId}
+            openRequestsCount={effectiveOpenRequestsCount}
+            onNavigate={navigateTo}
+          />
+        </ProtectedRoute>
+      );
+    }
+
     const matchedProject = agency.projects.find((p) => p.id === projectId);
 
     return (
@@ -332,7 +383,7 @@ function AppContent() {
         <AgencyTasksPage
           projects={agency.projects}
           teamMembers={agency.teamMembers}
-          openRequestsCount={agency.openRequestsCount}
+          openRequestsCount={effectiveOpenRequestsCount}
           onNavigate={navigateTo}
           onUpdateTaskStatus={agency.updateTaskStatus}
         />
@@ -349,7 +400,7 @@ function AppContent() {
       >
         <AgencyTeamPlaceholderPage
           teamMembers={agency.teamMembers}
-          openRequestsCount={agency.openRequestsCount}
+          openRequestsCount={effectiveOpenRequestsCount}
           onNavigate={navigateTo}
         />
       </ProtectedRoute>
@@ -364,7 +415,7 @@ function AppContent() {
         onNavigate={navigateTo}
       >
         <AgencySettingsPlaceholderPage
-          openRequestsCount={agency.openRequestsCount}
+          openRequestsCount={effectiveOpenRequestsCount}
           onNavigate={navigateTo}
         />
       </ProtectedRoute>
@@ -372,10 +423,13 @@ function AppContent() {
   }
 
   if (normalizedPath === '/portal') {
-    const clientProjects = selectClientPortalProjects(agency.projects);
+    const demoClientProjects = selectClientPortalProjects(agency.projects);
     return (
       <ProtectedRoute currentPath={fullPath} onNavigate={navigateTo}>
-        <ClientPortalListPage projects={clientProjects} onNavigate={navigateTo} />
+        <ClientPortalListPage
+          demoProjects={demoClientProjects}
+          onNavigate={navigateTo}
+        />
       </ProtectedRoute>
     );
   }
@@ -388,12 +442,15 @@ function AppContent() {
     } catch {
       projectId = rawId;
     }
-    const clientProject = selectClientPortalProjectDetail(projectId, agency.projects);
+    const demoClientProject = isValidUuid(projectId)
+      ? null
+      : selectClientPortalProjectDetail(projectId, agency.projects);
 
     return (
       <ProtectedRoute currentPath={fullPath} onNavigate={navigateTo}>
         <ClientPortalProjectPage
-          project={clientProject}
+          routeProjectId={projectId}
+          demoProject={demoClientProject}
           onNavigate={navigateTo}
           onAnswerClarification={agency.answerProjectClarification}
           onAddComment={agency.addClientPortalComment}
@@ -430,7 +487,7 @@ function AppContent() {
   }
 
   return (
-    <div className="min-h-screen bg-[#070B16] text-[#F4EFE6]">
+    <div className="min-h-screen bg-[#070B16] text-[#F8F9FA]">
       <Navbar onNavigate={navigateTo} onScrollToSection={scrollToSection} />
 
       <main>
