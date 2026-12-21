@@ -26,7 +26,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       id="home"
       className="relative flex min-h-[calc(100vh-4rem)] flex-col justify-between overflow-hidden border-b border-white/[0.07] bg-[#070B16]"
     >
-      {/* Full-bleed midnight architecture backdrop matching video */}
+      {/* Full-bleed midnight architecture backdrop — clearly visible with refined atmospheric vignetting */}
       <div className="pointer-events-none absolute inset-0">
         {!imgFailed && (
           <img
@@ -34,16 +34,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             alt=""
             aria-hidden="true"
             onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover object-center opacity-35"
+            className="h-full w-full object-cover object-[center_45%] brightness-[0.94] contrast-[1.05] saturate-[1.04]"
           />
         )}
+        {/* Localized center radial scrim for crisp text contrast while keeping side architecture vivid */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#070B16]/85 via-[#070B16]/70 to-[#070B16]"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_58%_54%_at_50%_48%,rgba(7,11,22,0.68)_0%,rgba(7,11,22,0.34)_60%,rgba(7,11,22,0.12)_100%)]"
         />
+        {/* Delicate top & bottom edge fades to blend seamlessly with navbar and pillar strip */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#070B16]/85 via-transparent to-[#070B16]/85"
+          className="absolute inset-0 bg-gradient-to-b from-[#070B16]/65 via-transparent via-40% to-[#070B16]/88"
         />
       </div>
 
@@ -53,7 +55,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="font-mono text-[11.5px] font-medium uppercase tracking-[0.2em] text-[#D4AF6A]"
+          className="font-mono text-[11.5px] font-medium uppercase tracking-[0.22em] text-[#DFBE7B] [text-shadow:0_2px_16px_rgba(7,11,22,0.85)]"
         >
           Intelligent Brief-to-Delivery Workspace
         </motion.p>
@@ -62,18 +64,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-          className="font-editorial mt-5 text-[clamp(2.9rem,6vw,5.15rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[#F8F9FA]"
+          className="font-editorial mt-5 text-[clamp(2.9rem,6vw,5.15rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[#F8F7F4] [text-shadow:0_4px_28px_rgba(7,11,22,0.75)]"
         >
           From Client Vision
           <br />
-          to <span className="italic text-[#D4AF6A]">Project Delivery.</span>
+          to <span className="italic text-[#DFBE7B]">Project Delivery.</span>
         </motion.h1>
 
         <motion.p
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-          className="mt-6 max-w-xl text-[15.5px] leading-[1.7] text-[#A8B2C1] sm:text-[16.5px]"
+          className="mt-6 max-w-xl text-[15.5px] leading-[1.7] text-[#D7DFEA] [text-shadow:0_2px_18px_rgba(7,11,22,0.85)] sm:text-[16.5px]"
         >
           Transform client requirements into structured project plans with AI-powered analysis and
           intelligent delivery management.
@@ -88,7 +90,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('/start-project')}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#D4AF6A] px-6 text-[13.5px] font-semibold text-[#070B16] transition-colors duration-150 hover:bg-[#E0BF7E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#070B16] whitespace-nowrap cursor-pointer"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#D8B46A] px-6 text-[13.5px] font-semibold text-[#070B16] shadow-[0_8px_24px_-8px_rgba(216,180,106,0.45)] transition-colors duration-150 hover:bg-[#E4C582] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B46A]/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#070B16] whitespace-nowrap cursor-pointer"
           >
             <span>Start Your Project</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -97,26 +99,26 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <button
             type="button"
             onClick={onExplorePlatform}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-white/[0.16] bg-[#0B1122]/75 px-6 text-[13.5px] font-medium text-[#F8F9FA] backdrop-blur-sm transition-colors duration-150 hover:border-[#D4AF6A]/45 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF6A]/40 whitespace-nowrap cursor-pointer"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-white/[0.24] bg-[#070B16]/55 px-6 text-[13.5px] font-medium text-[#F8F7F4] backdrop-blur-md transition-colors duration-150 hover:border-[#D8B46A]/55 hover:bg-[#0B1122]/75 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B46A]/45 whitespace-nowrap cursor-pointer"
           >
-            <Play className="h-3.5 w-3.5 fill-current text-[#D4AF6A]" aria-hidden="true" />
+            <Play className="h-3.5 w-3.5 fill-current text-[#D8B46A]" aria-hidden="true" />
             <span>Explore the Platform</span>
           </button>
         </motion.div>
       </div>
 
-      {/* Bottom 3-Column Strip matching video */}
-      <div className="relative z-10 border-t border-white/[0.07] bg-[#070B16]/75 backdrop-blur-sm">
-        <div className="mx-auto grid max-w-5xl divide-y divide-white/[0.07] px-4 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-6 lg:px-8">
+      {/* Bottom 3-Column Strip with refined glass translucency */}
+      <div className="relative z-10 border-t border-white/[0.1] bg-[#070B16]/62 backdrop-blur-md">
+        <div className="mx-auto grid max-w-5xl divide-y divide-white/[0.08] px-4 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-6 lg:px-8">
           {HERO_PILLARS.map((pillar) => (
             <div
               key={pillar.index}
               className="flex items-center justify-center gap-3 py-5 text-[13px]"
             >
-              <span className="font-mono text-[11.5px] text-[#D4AF6A] tabular-nums">
+              <span className="font-mono text-[11.5px] text-[#D8B46A] tabular-nums">
                 {pillar.index}
               </span>
-              <span className="font-medium text-[#E2E8F0]">{pillar.label}</span>
+              <span className="font-medium text-[#EDEFF3]">{pillar.label}</span>
             </div>
           ))}
         </div>
