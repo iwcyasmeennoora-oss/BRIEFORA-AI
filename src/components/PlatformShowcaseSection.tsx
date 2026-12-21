@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, Check, Play } from 'lucide-react';
+import { LUXURY_EASE, Reveal } from './ui/MotionPrimitives';
 
 interface PlatformShowcaseSectionProps {
   onOpenDemo: () => void;
@@ -91,7 +92,7 @@ export const PlatformShowcaseSection: React.FC<PlatformShowcaseSectionProps> = (
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         {/* Editorial Heading + Actions */}
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="font-editorial text-[clamp(2.1rem,4vw,3.25rem)] font-normal leading-[1.08] tracking-[-0.02em] text-[#F4F2EC]">
               From first brief
@@ -107,7 +108,7 @@ export const PlatformShowcaseSection: React.FC<PlatformShowcaseSectionProps> = (
             <button
               type="button"
               onClick={onOpenDemo}
-              className="inline-flex h-10 items-center gap-2 rounded-md border border-[#24314A] px-4 text-[13.5px] font-medium text-[#F4F2EC] transition-colors duration-200 hover:border-[#D8B46A]/60 hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B46A]/50 whitespace-nowrap cursor-pointer"
+              className="inline-flex h-10 items-center gap-2 rounded-md border border-[#24314A] px-4 text-[13.5px] font-medium text-[#F4F2EC] transition-all duration-200 hover:border-[#D8B46A]/60 hover:bg-white/[0.03] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B46A]/50 whitespace-nowrap cursor-pointer"
             >
               <Play className="h-3 w-3 fill-current text-[#D8B46A]" aria-hidden="true" />
               <span>Watch Demo</span>
@@ -115,57 +116,66 @@ export const PlatformShowcaseSection: React.FC<PlatformShowcaseSectionProps> = (
             <button
               type="button"
               onClick={() => onNavigate('/start-project')}
-              className="inline-flex h-10 items-center gap-1.5 px-1 text-[13.5px] font-medium text-[#D8B46A] transition-colors duration-200 hover:text-[#E5C98B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B46A]/50 rounded-md whitespace-nowrap cursor-pointer"
+              className="group inline-flex h-10 items-center gap-1.5 px-1 text-[13.5px] font-medium text-[#D8B46A] transition-colors duration-200 hover:text-[#E5C98B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B46A]/50 rounded-md whitespace-nowrap cursor-pointer"
             >
               <span>Start Your Project</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowRight
+                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
             </button>
           </div>
-        </div>
+        </Reveal>
 
         {/* Horizontal Workflow Navigation */}
-        <div
-          role="tablist"
-          aria-label="Workflow stages"
+        <Reveal
+          delay={0.08}
           className="mt-12 grid grid-cols-2 gap-x-6 gap-y-2 border-b border-[#1A2438] sm:flex sm:items-center sm:gap-12"
         >
-          {WORKFLOW_STAGES.map((stage) => {
-            const isActive = stage.id === activeId;
-            return (
-              <button
-                key={stage.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveId(stage.id)}
-                className={`relative flex items-center gap-2.5 pb-4 text-left text-[13.5px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B46A]/50 whitespace-nowrap cursor-pointer ${
-                  isActive
-                    ? 'font-medium text-[#F4F2EC]'
-                    : 'font-normal text-[#78859C] hover:text-[#CBD4E3]'
-                }`}
-              >
-                <span
-                  className={`tabular-nums text-[12px] tracking-[0.02em] transition-colors duration-200 ${
-                    isActive ? 'text-[#D8B46A]' : 'text-[#556178]'
+          <div
+            role="tablist"
+            aria-label="Workflow stages"
+            className="contents sm:flex sm:items-center sm:gap-12"
+          >
+            {WORKFLOW_STAGES.map((stage) => {
+              const isActive = stage.id === activeId;
+              return (
+                <button
+                  key={stage.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveId(stage.id)}
+                  className={`relative flex items-center gap-2.5 pb-4 text-left text-[13.5px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B46A]/50 whitespace-nowrap cursor-pointer ${
+                    isActive
+                      ? 'font-medium text-[#F4F2EC]'
+                      : 'font-normal text-[#78859C] hover:text-[#CBD4E3]'
                   }`}
                 >
-                  {stage.step}
-                </span>
-                <span>{stage.label}</span>
-                {isActive && (
-                  <motion.span
-                    layoutId="workspace-stage-indicator"
-                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                    aria-hidden="true"
-                    className="absolute inset-x-0 -bottom-px h-[1.5px] bg-[#D8B46A]"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
+                  <span
+                    className={`tabular-nums text-[12px] tracking-[0.02em] transition-colors duration-200 ${
+                      isActive ? 'text-[#D8B46A]' : 'text-[#556178]'
+                    }`}
+                  >
+                    {stage.step}
+                  </span>
+                  <span>{stage.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="workspace-stage-indicator"
+                      transition={{ duration: 0.35, ease: LUXURY_EASE }}
+                      aria-hidden="true"
+                      className="absolute inset-x-0 -bottom-px h-[1.5px] bg-[#D8B46A]"
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </Reveal>
 
         {/* Refined Browser-Framed Product Preview */}
+        <Reveal delay={0.14} y={22}>
         <div className="mt-8 overflow-hidden rounded-xl border border-[#1E2A42] bg-[#0B1222] shadow-[0_32px_80px_-32px_rgba(0,0,0,0.85)]">
           {/* Minimal Browser Bar */}
           <div className="relative flex h-11 items-center border-b border-[#182236] bg-[#0A101E] px-5">
@@ -219,15 +229,18 @@ export const PlatformShowcaseSection: React.FC<PlatformShowcaseSectionProps> = (
                   transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                   className="divide-y divide-[#172136]"
                 >
-                  {activeStage.workstreams.map((item) => (
-                    <li
+                  {activeStage.workstreams.map((item, idx) => (
+                    <motion.li
                       key={item.name}
+                      initial={{ opacity: 0, x: -4 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.28, delay: idx * 0.04, ease: LUXURY_EASE }}
                       className="flex items-center justify-between gap-4 py-5 sm:py-6"
                     >
                       <div className="flex items-center gap-4 min-w-0">
                         <span
                           aria-hidden="true"
-                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${
                             item.tone === 'done'
                               ? 'border-[#8FA39B]/45 text-[#A5B9B0]'
                               : item.tone === 'active'
@@ -241,7 +254,7 @@ export const PlatformShowcaseSection: React.FC<PlatformShowcaseSectionProps> = (
                           )}
                         </span>
                         <span
-                          className={`truncate text-[15px] sm:text-[16px] ${
+                          className={`truncate text-[15px] sm:text-[16px] transition-colors duration-300 ${
                             item.tone === 'pending'
                               ? 'font-normal text-[#96A2B5]'
                               : 'font-medium text-[#F4F2EC]'
@@ -252,7 +265,7 @@ export const PlatformShowcaseSection: React.FC<PlatformShowcaseSectionProps> = (
                       </div>
 
                       <span
-                        className={`shrink-0 text-[13.5px] font-medium ${
+                        className={`shrink-0 text-[13.5px] font-medium transition-colors duration-300 ${
                           item.tone === 'done'
                             ? 'text-[#A5B9B0]'
                             : item.tone === 'active'
@@ -262,13 +275,14 @@ export const PlatformShowcaseSection: React.FC<PlatformShowcaseSectionProps> = (
                       >
                         {item.status}
                       </span>
-                    </li>
+                    </motion.li>
                   ))}
                 </motion.ul>
               </AnimatePresence>
             </div>
           </div>
         </div>
+        </Reveal>
       </div>
     </section>
   );

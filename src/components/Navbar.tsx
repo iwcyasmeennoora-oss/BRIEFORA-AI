@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { LogOut, Menu, X } from 'lucide-react';
 import { NAV_LINKS } from '../data/landingData';
 import { useAuth } from '../context/AuthContext';
 import { Logo } from './Logo';
+import { LUXURY_EASE, ScrollProgressRule } from './ui/MotionPrimitives';
 
 interface NavbarProps {
   onNavigate: (path: string) => void;
@@ -39,12 +41,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onScrollToSection })
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full transition-colors duration-200 ${
+      className={`sticky top-0 z-40 w-full transition-all duration-300 ${
         scrolled
-          ? 'bg-[#070B16]/95 backdrop-blur-md border-b border-white/[0.08]'
-          : 'bg-[#070B16]/85 backdrop-blur-md border-b border-white/[0.05]'
+          ? 'bg-[#070B16]/95 backdrop-blur-md border-b border-white/[0.08] shadow-[0_10px_30px_-20px_rgba(0,0,0,0.8)]'
+          : 'bg-[#070B16]/80 backdrop-blur-md border-b border-white/[0.05]'
       }`}
     >
+      <ScrollProgressRule />
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
         <a
           href="#home"
@@ -128,78 +131,86 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigate, onScrollToSection })
         </button>
       </div>
 
-      {mobileOpen && (
-        <div
-          id="mobile-navigation-drawer"
-          className="border-t border-white/[0.08] bg-[#070B16] px-4 py-5 sm:px-6 lg:hidden"
-        >
-          <nav className="flex flex-col gap-1" aria-label="Mobile Navigation">
-            {NAV_LINKS.map((item) => (
-              <a
-                key={item.sectionId}
-                href={`#${item.sectionId}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavClick(item.sectionId);
-                }}
-                className="flex min-h-[44px] items-center rounded-md px-3 text-[15px] font-medium text-[#A0A8B8] transition-colors hover:bg-white/[0.06] hover:text-white"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
+      <AnimatePresence initial={false}>
+        {mobileOpen && (
+          <motion.div
+            id="mobile-navigation-drawer"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.28, ease: LUXURY_EASE }}
+            className="overflow-hidden border-t border-white/[0.08] bg-[#070B16] lg:hidden"
+          >
+            <div className="px-4 py-5 sm:px-6">
+              <nav className="flex flex-col gap-1" aria-label="Mobile Navigation">
+                {NAV_LINKS.map((item) => (
+                  <a
+                    key={item.sectionId}
+                    href={`#${item.sectionId}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavClick(item.sectionId);
+                    }}
+                    className="flex min-h-[44px] items-center rounded-md px-3 text-[15px] font-medium text-[#A0A8B8] transition-colors hover:bg-white/[0.06] hover:text-white"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </nav>
 
-          <div className="mt-4 flex flex-col gap-2.5 border-t border-white/[0.08] pt-4 sm:flex-row">
-            {!authLoading && user ? (
-              <>
+              <div className="mt-4 flex flex-col gap-2.5 border-t border-white/[0.08] pt-4 sm:flex-row">
+                {!authLoading && user ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        onNavigate(workspacePath);
+                      }}
+                      className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-md border border-white/[0.14] bg-[#0B1122] px-4 text-sm font-medium text-[#F8F9FA] hover:bg-white/[0.06] cursor-pointer"
+                    >
+                      {workspaceLabel}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setMobileOpen(false);
+                        await signOut();
+                        onNavigate('/login');
+                      }}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-white/[0.14] px-4 text-sm font-medium text-[#CBD5E1] hover:bg-white/[0.06] cursor-pointer"
+                    >
+                      <LogOut className="h-4 w-4" aria-hidden="true" />
+                      <span>Sign Out</span>
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      onNavigate('/login');
+                    }}
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-md border border-white/[0.14] bg-[#0B1122] px-4 text-sm font-medium text-[#F8F9FA] hover:bg-white/[0.06] cursor-pointer"
+                  >
+                    Sign In
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
                     setMobileOpen(false);
-                    onNavigate(workspacePath);
+                    onNavigate('/start-project');
                   }}
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-md border border-white/[0.14] bg-[#0B1122] px-4 text-sm font-medium text-[#F8F9FA] hover:bg-white/[0.06] cursor-pointer"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-md bg-[#D4AF6A] px-5 text-sm font-semibold text-[#070B16] hover:bg-[#E0BF7E] cursor-pointer"
                 >
-                  {workspaceLabel}
+                  Start Your Project
                 </button>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    setMobileOpen(false);
-                    await signOut();
-                    onNavigate('/login');
-                  }}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-white/[0.14] px-4 text-sm font-medium text-[#CBD5E1] hover:bg-white/[0.06] cursor-pointer"
-                >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
-                  <span>Sign Out</span>
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onNavigate('/login');
-                }}
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-md border border-white/[0.14] bg-[#0B1122] px-4 text-sm font-medium text-[#F8F9FA] hover:bg-white/[0.06] cursor-pointer"
-              >
-                Sign In
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onNavigate('/start-project');
-              }}
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-md bg-[#D4AF6A] px-5 text-sm font-semibold text-[#070B16] hover:bg-[#E0BF7E] cursor-pointer"
-            >
-              Start Your Project
-            </button>
-          </div>
-        </div>
-      )}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 };
